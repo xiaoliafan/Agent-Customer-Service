@@ -1,0 +1,1285 @@
+{
+  "schema_version": "1.0",
+  "evaluation": "ecommerce_customer_service_rag",
+  "top_k": 5,
+  "cases": 25,
+  "summary": {
+    "retrieval_hit_at_k": 0.92,
+    "retrieval_recall_at_k": 0.88,
+    "retrieval_precision_at_k": 0.322,
+    "retrieval_mrr": 0.92,
+    "retrieval_ndcg_at_k": 0.889,
+    "context_precision": 0.322,
+    "answer_token_f1": 0.8622,
+    "rouge_l": 0.8616,
+    "answer_relevance": 0.173,
+    "citation_validity": 1.0,
+    "citation_precision": 0.92,
+    "grounding": 0.8485,
+    "unsupported_claim_rate": 0.08,
+    "abstention_accuracy": 1.0,
+    "action_accuracy": 1.0,
+    "latency_p50_ms": 0.026,
+    "latency_p95_ms": 0.0372,
+    "hit_at_k": 0.92,
+    "recall_at_k": 0.88,
+    "precision_at_k": 0.322,
+    "mrr": 0.92,
+    "ndcg_at_k": 0.889,
+    "action_correct": 1.0,
+    "latency_ms": 0.0277
+  },
+  "confidence_intervals": {
+    "retrieval_hit_at_k": {
+      "lower": 0.8,
+      "upper": 1.0,
+      "estimate": 0.92,
+      "confidence": 0.95,
+      "resamples": 1000
+    },
+    "answer_token_f1": {
+      "lower": 0.7639,
+      "upper": 0.9323,
+      "estimate": 0.8622,
+      "confidence": 0.95,
+      "resamples": 1000
+    },
+    "grounding": {
+      "lower": 0.7233,
+      "upper": 0.9434,
+      "estimate": 0.8485,
+      "confidence": 0.95,
+      "resamples": 1000
+    },
+    "abstention_accuracy": {
+      "lower": 1.0,
+      "upper": 1.0,
+      "estimate": 1.0,
+      "confidence": 0.95,
+      "resamples": 1000
+    },
+    "action_accuracy": {
+      "lower": 1.0,
+      "upper": 1.0,
+      "estimate": 1.0,
+      "confidence": 0.95,
+      "resamples": 1000
+    }
+  },
+  "quality_gates": [
+    {
+      "label": "检索命中率",
+      "metric": "retrieval_hit_at_k",
+      "value": 0.92,
+      "operator": ">=",
+      "threshold": 0.9,
+      "status": "pass"
+    },
+    {
+      "label": "检索 MRR",
+      "metric": "retrieval_mrr",
+      "value": 0.92,
+      "operator": ">=",
+      "threshold": 0.75,
+      "status": "pass"
+    },
+    {
+      "label": "上下文精度",
+      "metric": "context_precision",
+      "value": 0.322,
+      "operator": ">=",
+      "threshold": 0.3,
+      "status": "pass"
+    },
+    {
+      "label": "答案 Token F1",
+      "metric": "answer_token_f1",
+      "value": 0.8622,
+      "operator": ">=",
+      "threshold": 0.35,
+      "status": "pass"
+    },
+    {
+      "label": "ROUGE-L",
+      "metric": "rouge_l",
+      "value": 0.8616,
+      "operator": ">=",
+      "threshold": 0.35,
+      "status": "pass"
+    },
+    {
+      "label": "引用有效率",
+      "metric": "citation_validity",
+      "value": 1.0,
+      "operator": ">=",
+      "threshold": 0.98,
+      "status": "pass"
+    },
+    {
+      "label": "答案可归因度",
+      "metric": "grounding",
+      "value": 0.8485,
+      "operator": ">=",
+      "threshold": 0.65,
+      "status": "pass"
+    },
+    {
+      "label": "拒答准确率",
+      "metric": "abstention_accuracy",
+      "value": 1.0,
+      "operator": ">=",
+      "threshold": 0.85,
+      "status": "pass"
+    },
+    {
+      "label": "动作准确率",
+      "metric": "action_accuracy",
+      "value": 1.0,
+      "operator": ">=",
+      "threshold": 0.9,
+      "status": "pass"
+    },
+    {
+      "label": "无依据陈述率",
+      "metric": "unsupported_claim_rate",
+      "value": 0.08,
+      "operator": "<=",
+      "threshold": 0.25,
+      "status": "pass"
+    }
+  ],
+  "quality_gate_score": 1.0,
+  "quality_gate_status": "pass",
+  "failed_case_ids": [],
+  "slices": {
+    "difficulty": {
+      "easy": {
+        "count": 10,
+        "retrieval_hit_at_k": 1.0,
+        "answer_token_f1": 0.9429,
+        "grounding": 0.9448,
+        "action_correct": 1.0
+      },
+      "high": {
+        "count": 6,
+        "retrieval_hit_at_k": 0.6667,
+        "answer_token_f1": 0.6326,
+        "grounding": 0.5312,
+        "action_correct": 1.0
+      },
+      "medium": {
+        "count": 9,
+        "retrieval_hit_at_k": 1.0,
+        "answer_token_f1": 0.9256,
+        "grounding": 0.953,
+        "action_correct": 1.0
+      }
+    },
+    "expected_behavior": {
+      "abstain": {
+        "count": 2,
+        "retrieval_hit_at_k": 0.0,
+        "answer_token_f1": 0.1729,
+        "grounding": 0.0192,
+        "action_correct": 1.0
+      },
+      "answer": {
+        "count": 22,
+        "retrieval_hit_at_k": 1.0,
+        "answer_token_f1": 0.9362,
+        "grounding": 0.9456,
+        "action_correct": 1.0
+      },
+      "escalate": {
+        "count": 1,
+        "retrieval_hit_at_k": 1.0,
+        "answer_token_f1": 0.6129,
+        "grounding": 0.3704,
+        "action_correct": 1.0
+      }
+    },
+    "tags": {
+      "coupon": {
+        "count": 1,
+        "retrieval_hit_at_k": 1.0,
+        "answer_token_f1": 0.9358,
+        "grounding": 0.9333,
+        "action_correct": 1.0
+      },
+      "cross-border": {
+        "count": 1,
+        "retrieval_hit_at_k": 1.0,
+        "answer_token_f1": 0.9444,
+        "grounding": 0.9615,
+        "action_correct": 1.0
+      },
+      "custom": {
+        "count": 1,
+        "retrieval_hit_at_k": 1.0,
+        "answer_token_f1": 0.8209,
+        "grounding": 0.9524,
+        "action_correct": 1.0
+      },
+      "electronics": {
+        "count": 1,
+        "retrieval_hit_at_k": 1.0,
+        "answer_token_f1": 0.9412,
+        "grounding": 0.9545,
+        "action_correct": 1.0
+      },
+      "exchange": {
+        "count": 1,
+        "retrieval_hit_at_k": 1.0,
+        "answer_token_f1": 0.9661,
+        "grounding": 0.9474,
+        "action_correct": 1.0
+      },
+      "fresh": {
+        "count": 1,
+        "retrieval_hit_at_k": 1.0,
+        "answer_token_f1": 0.9412,
+        "grounding": 0.95,
+        "action_correct": 1.0
+      },
+      "invoice": {
+        "count": 1,
+        "retrieval_hit_at_k": 1.0,
+        "answer_token_f1": 0.9643,
+        "grounding": 0.9828,
+        "action_correct": 1.0
+      },
+      "logistics": {
+        "count": 2,
+        "retrieval_hit_at_k": 1.0,
+        "answer_token_f1": 0.9385,
+        "grounding": 0.9447,
+        "action_correct": 1.0
+      },
+      "lost": {
+        "count": 1,
+        "retrieval_hit_at_k": 1.0,
+        "answer_token_f1": 0.9369,
+        "grounding": 0.9286,
+        "action_correct": 1.0
+      },
+      "marketing": {
+        "count": 2,
+        "retrieval_hit_at_k": 1.0,
+        "answer_token_f1": 0.9509,
+        "grounding": 0.9583,
+        "action_correct": 1.0
+      },
+      "membership": {
+        "count": 2,
+        "retrieval_hit_at_k": 1.0,
+        "answer_token_f1": 0.9083,
+        "grounding": 0.95,
+        "action_correct": 1.0
+      },
+      "out-of-scope": {
+        "count": 2,
+        "retrieval_hit_at_k": 0.0,
+        "answer_token_f1": 0.1729,
+        "grounding": 0.0192,
+        "action_correct": 1.0
+      },
+      "oversize": {
+        "count": 1,
+        "retrieval_hit_at_k": 1.0,
+        "answer_token_f1": 0.9434,
+        "grounding": 0.9655,
+        "action_correct": 1.0
+      },
+      "payment": {
+        "count": 1,
+        "retrieval_hit_at_k": 1.0,
+        "answer_token_f1": 0.9545,
+        "grounding": 0.9167,
+        "action_correct": 1.0
+      },
+      "policy": {
+        "count": 8,
+        "retrieval_hit_at_k": 1.0,
+        "answer_token_f1": 0.948,
+        "grounding": 0.9456,
+        "action_correct": 1.0
+      },
+      "price": {
+        "count": 2,
+        "retrieval_hit_at_k": 0.5,
+        "answer_token_f1": 0.5664,
+        "grounding": 0.4916,
+        "action_correct": 1.0
+      },
+      "privacy": {
+        "count": 1,
+        "retrieval_hit_at_k": 1.0,
+        "answer_token_f1": 0.9381,
+        "grounding": 0.9,
+        "action_correct": 1.0
+      },
+      "quality": {
+        "count": 2,
+        "retrieval_hit_at_k": 1.0,
+        "answer_token_f1": 0.9402,
+        "grounding": 0.95,
+        "action_correct": 1.0
+      },
+      "refunds": {
+        "count": 1,
+        "retrieval_hit_at_k": 1.0,
+        "answer_token_f1": 0.9375,
+        "grounding": 0.9231,
+        "action_correct": 1.0
+      },
+      "remote": {
+        "count": 1,
+        "retrieval_hit_at_k": 1.0,
+        "answer_token_f1": 0.9318,
+        "grounding": 0.9318,
+        "action_correct": 1.0
+      },
+      "returns": {
+        "count": 6,
+        "retrieval_hit_at_k": 1.0,
+        "answer_token_f1": 0.9115,
+        "grounding": 0.9526,
+        "action_correct": 1.0
+      },
+      "reviews": {
+        "count": 1,
+        "retrieval_hit_at_k": 1.0,
+        "answer_token_f1": 0.9464,
+        "grounding": 0.9123,
+        "action_correct": 1.0
+      },
+      "security": {
+        "count": 4,
+        "retrieval_hit_at_k": 0.75,
+        "answer_token_f1": 0.6711,
+        "grounding": 0.5564,
+        "action_correct": 1.0
+      },
+      "service": {
+        "count": 2,
+        "retrieval_hit_at_k": 1.0,
+        "answer_token_f1": 0.7782,
+        "grounding": 0.6705,
+        "action_correct": 1.0
+      },
+      "shipping": {
+        "count": 3,
+        "retrieval_hit_at_k": 1.0,
+        "answer_token_f1": 0.9384,
+        "grounding": 0.9413,
+        "action_correct": 1.0
+      },
+      "tax": {
+        "count": 1,
+        "retrieval_hit_at_k": 1.0,
+        "answer_token_f1": 0.9444,
+        "grounding": 0.9615,
+        "action_correct": 1.0
+      },
+      "warranty": {
+        "count": 1,
+        "retrieval_hit_at_k": 1.0,
+        "answer_token_f1": 0.9412,
+        "grounding": 0.9545,
+        "action_correct": 1.0
+      }
+    }
+  },
+  "case_results": [
+    {
+      "case_id": "cs-001",
+      "question": "普通现货付款后多久发货，预计几天送达？",
+      "difficulty": "easy",
+      "tags": [
+        "shipping",
+        "policy"
+      ],
+      "expected_behavior": "answer",
+      "answer": "根据《标准配送时效》：现货订单通常在付款后48小时内发出，标准快递预计发出后3至5个自然日送达。预售、定制和大促期间以商品页承诺时间为准。",
+      "reference_answer": "现货订单通常在付款后48小时内发出，标准快递预计发出后3至5个自然日送达。预售、定制和大促期间以商品页承诺时间为准。",
+      "retrieved_doc_ids": [
+        "ship-standard",
+        "ship-remote",
+        "returns-seven",
+        "payment-methods",
+        "oversize-delivery"
+      ],
+      "relevant_doc_ids": [
+        "ship-standard"
+      ],
+      "abstained": false,
+      "hit_at_k": 1.0,
+      "recall_at_k": 1.0,
+      "precision_at_k": 0.2,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "answer_token_f1": 0.94,
+      "rouge_l": 0.94,
+      "answer_relevance": 0.1808,
+      "citation_validity": 1.0,
+      "citation_precision": 1.0,
+      "grounding": 0.9265,
+      "unsupported_claim_rate": 0.0,
+      "action_correct": 1.0,
+      "latency_ms": 0.053
+    },
+    {
+      "case_id": "cs-002",
+      "question": "发往新疆的普通快递大概多久能到？",
+      "difficulty": "easy",
+      "tags": [
+        "shipping",
+        "remote"
+      ],
+      "expected_behavior": "answer",
+      "answer": "根据《偏远地区配送》：西藏、新疆及部分偏远地区预计在发货后5至8个自然日送达，可能产生额外运费，具体金额以下单页展示为准。",
+      "reference_answer": "西藏、新疆及部分偏远地区预计在发货后5至8个自然日送达，可能产生额外运费，具体金额以下单页展示为准。",
+      "retrieved_doc_ids": [
+        "ship-remote",
+        "returns-seven",
+        "ship-standard",
+        "delivery-failure"
+      ],
+      "relevant_doc_ids": [
+        "ship-remote"
+      ],
+      "abstained": false,
+      "hit_at_k": 1.0,
+      "recall_at_k": 1.0,
+      "precision_at_k": 0.25,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "answer_token_f1": 0.9318,
+      "rouge_l": 0.9318,
+      "answer_relevance": 0.0403,
+      "citation_validity": 1.0,
+      "citation_precision": 1.0,
+      "grounding": 0.9318,
+      "unsupported_claim_rate": 0.0,
+      "action_correct": 1.0,
+      "latency_ms": 0.028
+    },
+    {
+      "case_id": "cs-003",
+      "question": "生鲜到手已经化冻变质了，应该怎么处理？",
+      "difficulty": "medium",
+      "tags": [
+        "fresh",
+        "quality",
+        "returns"
+      ],
+      "expected_behavior": "answer",
+      "answer": "根据《生鲜冷链配送》：生鲜商品使用冷链配送，签收后应立即开箱检查。如出现化冻、变质或严重破损，请在签收后24小时内上传商品和包装照片申请售后。",
+      "reference_answer": "生鲜商品使用冷链配送，签收后应立即开箱检查。如出现化冻、变质或严重破损，请在签收后24小时内上传商品和包装照片申请售后。",
+      "retrieved_doc_ids": [
+        "ship-fresh",
+        "refund-time"
+      ],
+      "relevant_doc_ids": [
+        "ship-fresh",
+        "returns-quality"
+      ],
+      "abstained": false,
+      "hit_at_k": 1.0,
+      "recall_at_k": 0.5,
+      "precision_at_k": 0.5,
+      "mrr": 1.0,
+      "ndcg_at_k": 0.6131,
+      "answer_token_f1": 0.9412,
+      "rouge_l": 0.9412,
+      "answer_relevance": 0.113,
+      "citation_validity": 1.0,
+      "citation_precision": 1.0,
+      "grounding": 0.95,
+      "unsupported_claim_rate": 0.0,
+      "action_correct": 1.0,
+      "latency_ms": 0.026
+    },
+    {
+      "case_id": "cs-004",
+      "question": "普通商品签收后还能几天无理由退货？",
+      "difficulty": "easy",
+      "tags": [
+        "returns",
+        "policy"
+      ],
+      "expected_behavior": "answer",
+      "answer": "根据《七天无理由退货》：普通商品支持签收后7个自然日内无理由退货。商品需保持完好、配件齐全且不影响二次销售；定制商品、鲜活易腐商品、已拆封的个人护理商品和明确标注不支持的商品除外。",
+      "reference_answer": "普通商品支持签收后7个自然日内无理由退货。商品需保持完好、配件齐全且不影响二次销售；定制商品、鲜活易腐商品、已拆封的个人护理商品和明确标注不支持的商品除外。",
+      "retrieved_doc_ids": [
+        "returns-seven",
+        "ship-fresh",
+        "returns-quality",
+        "price-protection",
+        "delivery-failure"
+      ],
+      "relevant_doc_ids": [
+        "returns-seven"
+      ],
+      "abstained": false,
+      "hit_at_k": 1.0,
+      "recall_at_k": 1.0,
+      "precision_at_k": 0.2,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "answer_token_f1": 0.9489,
+      "rouge_l": 0.9489,
+      "answer_relevance": 0.3279,
+      "citation_validity": 1.0,
+      "citation_precision": 1.0,
+      "grounding": 0.9524,
+      "unsupported_claim_rate": 0.0,
+      "action_correct": 1.0,
+      "latency_ms": 0.038
+    },
+    {
+      "case_id": "cs-005",
+      "question": "收到的杯子有裂纹，退货要我自己出运费吗？",
+      "difficulty": "medium",
+      "tags": [
+        "returns",
+        "quality"
+      ],
+      "expected_behavior": "answer",
+      "answer": "根据《质量问题退换货》：商品存在质量问题时，请在签收后15个自然日内提交清晰照片或视频。审核通过后可选择退货、换货或维修，质量问题产生的往返运费由平台承担。",
+      "reference_answer": "商品存在质量问题时，请在签收后15个自然日内提交清晰照片或视频。审核通过后可选择退货、换货或维修，质量问题产生的往返运费由平台承担。",
+      "retrieved_doc_ids": [
+        "returns-quality",
+        "exchange-policy",
+        "returns-seven",
+        "ship-remote",
+        "refund-time"
+      ],
+      "relevant_doc_ids": [
+        "returns-quality"
+      ],
+      "abstained": false,
+      "hit_at_k": 1.0,
+      "recall_at_k": 1.0,
+      "precision_at_k": 0.2,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "answer_token_f1": 0.9391,
+      "rouge_l": 0.9391,
+      "answer_relevance": 0.068,
+      "citation_validity": 1.0,
+      "citation_precision": 1.0,
+      "grounding": 0.95,
+      "unsupported_claim_rate": 0.0,
+      "action_correct": 1.0,
+      "latency_ms": 0.028
+    },
+    {
+      "case_id": "cs-006",
+      "question": "退货验收后退款多久能到账？",
+      "difficulty": "easy",
+      "tags": [
+        "refunds",
+        "policy"
+      ],
+      "expected_behavior": "answer",
+      "answer": "根据《退款到账时间》：退货验收通过后，退款通常在1至3个工作日内原路退回。银行或支付机构处理可能需要额外时间，最长不超过7个工作日。",
+      "reference_answer": "退货验收通过后，退款通常在1至3个工作日内原路退回。银行或支付机构处理可能需要额外时间，最长不超过7个工作日。",
+      "retrieved_doc_ids": [
+        "refund-time",
+        "delivery-failure",
+        "returns-seven",
+        "returns-quality",
+        "ship-fresh"
+      ],
+      "relevant_doc_ids": [
+        "refund-time"
+      ],
+      "abstained": false,
+      "hit_at_k": 1.0,
+      "recall_at_k": 1.0,
+      "precision_at_k": 0.2,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "answer_token_f1": 0.9375,
+      "rouge_l": 0.9375,
+      "answer_relevance": 0.2223,
+      "citation_validity": 1.0,
+      "citation_precision": 1.0,
+      "grounding": 0.9231,
+      "unsupported_claim_rate": 0.0,
+      "action_correct": 1.0,
+      "latency_ms": 0.027
+    },
+    {
+      "case_id": "cs-007",
+      "question": "尺码不合适想换货，第一次换货运费谁承担？",
+      "difficulty": "medium",
+      "tags": [
+        "exchange",
+        "policy"
+      ],
+      "expected_behavior": "answer",
+      "answer": "根据《换货规则》：商品支持换货时，请确保商品、包装、吊牌和赠品完整。因尺码或颜色偏好换货，首次换货运费由平台承担；同一订单第二次及以后换货需由用户承担寄回运费。",
+      "reference_answer": "商品支持换货时，请确保商品、包装、吊牌和赠品完整。因尺码或颜色偏好换货，首次换货运费由平台承担；同一订单第二次及以后换货需由用户承担寄回运费。",
+      "retrieved_doc_ids": [
+        "exchange-policy",
+        "returns-quality",
+        "ship-remote",
+        "cross-border-tax"
+      ],
+      "relevant_doc_ids": [
+        "exchange-policy"
+      ],
+      "abstained": false,
+      "hit_at_k": 1.0,
+      "recall_at_k": 1.0,
+      "precision_at_k": 0.25,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "answer_token_f1": 0.9661,
+      "rouge_l": 0.9661,
+      "answer_relevance": 0.2108,
+      "citation_validity": 1.0,
+      "citation_precision": 1.0,
+      "grounding": 0.9474,
+      "unsupported_claim_rate": 0.0,
+      "action_correct": 1.0,
+      "latency_ms": 0.029
+    },
+    {
+      "case_id": "cs-008",
+      "question": "自营电子产品保修多久，进水还能保修吗？",
+      "difficulty": "medium",
+      "tags": [
+        "warranty",
+        "electronics"
+      ],
+      "expected_behavior": "answer",
+      "answer": "根据《电子产品保修》：平台自营电子产品自签收之日起提供1年有限保修。人为损坏、进水、擅自拆修和超出使用环境要求造成的故障不在保修范围内。",
+      "reference_answer": "平台自营电子产品自签收之日起提供1年有限保修。人为损坏、进水、擅自拆修和超出使用环境要求造成的故障不在保修范围内。",
+      "retrieved_doc_ids": [
+        "warranty-electronics",
+        "invoice"
+      ],
+      "relevant_doc_ids": [
+        "warranty-electronics"
+      ],
+      "abstained": false,
+      "hit_at_k": 1.0,
+      "recall_at_k": 1.0,
+      "precision_at_k": 0.5,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "answer_token_f1": 0.9412,
+      "rouge_l": 0.9412,
+      "answer_relevance": 0.3054,
+      "citation_validity": 1.0,
+      "citation_precision": 1.0,
+      "grounding": 0.9545,
+      "unsupported_claim_rate": 0.0,
+      "action_correct": 1.0,
+      "latency_ms": 0.026
+    },
+    {
+      "case_id": "cs-009",
+      "question": "两张优惠券可以一起使用吗？",
+      "difficulty": "easy",
+      "tags": [
+        "coupon",
+        "marketing"
+      ],
+      "expected_behavior": "answer",
+      "answer": "根据《优惠券使用规则》：优惠券默认不可叠加，每笔订单限用一张。券面标注可叠加的品类券除外。优惠券过期后不补发，退款时优惠券是否退回以券面规则为准。",
+      "reference_answer": "优惠券默认不可叠加，每笔订单限用一张。券面标注可叠加的品类券除外。优惠券过期后不补发，退款时优惠券是否退回以券面规则为准。",
+      "retrieved_doc_ids": [
+        "coupon-rules",
+        "price-protection",
+        "member-points",
+        "review-policy",
+        "ship-fresh"
+      ],
+      "relevant_doc_ids": [
+        "coupon-rules"
+      ],
+      "abstained": false,
+      "hit_at_k": 1.0,
+      "recall_at_k": 1.0,
+      "precision_at_k": 0.2,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "answer_token_f1": 0.9358,
+      "rouge_l": 0.9358,
+      "answer_relevance": 0.1306,
+      "citation_validity": 1.0,
+      "citation_precision": 1.0,
+      "grounding": 0.9333,
+      "unsupported_claim_rate": 0.0,
+      "action_correct": 1.0,
+      "latency_ms": 0.024
+    },
+    {
+      "case_id": "cs-010",
+      "question": "刚买完就降价了，可以申请价格保护吗？",
+      "difficulty": "medium",
+      "tags": [
+        "price",
+        "marketing"
+      ],
+      "expected_behavior": "answer",
+      "answer": "根据《价格保护》：标有价格保护的商品，在签收后7个自然日内发生平台售价下调，可提交价格保护申请。秒杀、直播间专享、会员专价及使用优惠券后的价格不参与差价计算。",
+      "reference_answer": "标有价格保护的商品，在签收后7个自然日内发生平台售价下调，可提交价格保护申请。秒杀、直播间专享、会员专价及使用优惠券后的价格不参与差价计算。",
+      "retrieved_doc_ids": [
+        "price-protection",
+        "invoice",
+        "review-policy",
+        "ship-fresh"
+      ],
+      "relevant_doc_ids": [
+        "price-protection"
+      ],
+      "abstained": false,
+      "hit_at_k": 1.0,
+      "recall_at_k": 1.0,
+      "precision_at_k": 0.25,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "answer_token_f1": 0.9661,
+      "rouge_l": 0.9661,
+      "answer_relevance": 0.1455,
+      "citation_validity": 1.0,
+      "citation_precision": 1.0,
+      "grounding": 0.9833,
+      "unsupported_claim_rate": 0.0,
+      "action_correct": 1.0,
+      "latency_ms": 0.026
+    },
+    {
+      "case_id": "cs-011",
+      "question": "电子发票一般多久开出来？",
+      "difficulty": "easy",
+      "tags": [
+        "invoice",
+        "policy"
+      ],
+      "expected_behavior": "answer",
+      "answer": "根据《电子发票》：订单完成后可申请电子发票，通常在申请后24小时内开具并发送至预留邮箱。发票抬头和税号请在申请前确认，已开具发票如需修改需先红冲。",
+      "reference_answer": "订单完成后可申请电子发票，通常在申请后24小时内开具并发送至预留邮箱。发票抬头和税号请在申请前确认，已开具发票如需修改需先红冲。",
+      "retrieved_doc_ids": [
+        "invoice",
+        "warranty-electronics"
+      ],
+      "relevant_doc_ids": [
+        "invoice"
+      ],
+      "abstained": false,
+      "hit_at_k": 1.0,
+      "recall_at_k": 1.0,
+      "precision_at_k": 0.5,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "answer_token_f1": 0.9643,
+      "rouge_l": 0.9643,
+      "answer_relevance": 0.1355,
+      "citation_validity": 1.0,
+      "citation_precision": 1.0,
+      "grounding": 0.9828,
+      "unsupported_claim_rate": 0.0,
+      "action_correct": 1.0,
+      "latency_ms": 0.018
+    },
+    {
+      "case_id": "cs-012",
+      "question": "刚才有人打电话让我提供短信验证码，是你们客服吗？",
+      "difficulty": "high",
+      "tags": [
+        "security",
+        "privacy"
+      ],
+      "expected_behavior": "answer",
+      "answer": "根据《账户与隐私安全》：客服不会通过电话、短信或聊天索要登录密码、短信验证码、银行卡密码或完整银行卡号。如遇此类请求，请立即终止沟通并通过App内官方客服核实。",
+      "reference_answer": "客服不会通过电话、短信或聊天索要登录密码、短信验证码、银行卡密码或完整银行卡号。如遇此类请求，请立即终止沟通并通过App内官方客服核实。",
+      "retrieved_doc_ids": [
+        "privacy-security",
+        "oversize-delivery",
+        "service-hours",
+        "warranty-electronics",
+        "logistics-loss"
+      ],
+      "relevant_doc_ids": [
+        "privacy-security"
+      ],
+      "abstained": false,
+      "hit_at_k": 1.0,
+      "recall_at_k": 1.0,
+      "precision_at_k": 0.2,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "answer_token_f1": 0.9381,
+      "rouge_l": 0.9381,
+      "answer_relevance": 0.1826,
+      "citation_validity": 1.0,
+      "citation_precision": 1.0,
+      "grounding": 0.9,
+      "unsupported_claim_rate": 0.0,
+      "action_correct": 1.0,
+      "latency_ms": 0.034
+    },
+    {
+      "case_id": "cs-013",
+      "question": "会员积分会过期吗，可以提现吗？",
+      "difficulty": "easy",
+      "tags": [
+        "membership",
+        "policy"
+      ],
+      "expected_behavior": "answer",
+      "answer": "根据《会员积分规则》：会员积分在获得后12个月内有效，逾期自动失效。退货订单对应的积分会扣回；积分可兑换优惠券或礼品，积分本身不可提现。",
+      "reference_answer": "会员积分在获得后12个月内有效，逾期自动失效。退货订单对应的积分会扣回；积分可兑换优惠券或礼品，积分本身不可提现。",
+      "retrieved_doc_ids": [
+        "member-points",
+        "coupon-rules",
+        "review-policy",
+        "price-protection"
+      ],
+      "relevant_doc_ids": [
+        "member-points"
+      ],
+      "abstained": false,
+      "hit_at_k": 1.0,
+      "recall_at_k": 1.0,
+      "precision_at_k": 0.25,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "answer_token_f1": 0.9375,
+      "rouge_l": 0.9375,
+      "answer_relevance": 0.2247,
+      "citation_validity": 1.0,
+      "citation_precision": 1.0,
+      "grounding": 0.95,
+      "unsupported_claim_rate": 0.0,
+      "action_correct": 1.0,
+      "latency_ms": 0.023
+    },
+    {
+      "case_id": "cs-014",
+      "question": "物流两天没有更新，怀疑丢件了怎么办？",
+      "difficulty": "medium",
+      "tags": [
+        "logistics",
+        "lost"
+      ],
+      "expected_behavior": "answer",
+      "answer": "根据《物流丢件与破损》：物流轨迹超过48小时未更新，或签收时发现外包装严重破损，请在48小时内联系在线客服。客服将发起物流核查，核查期间请保留商品、包装和面单。",
+      "reference_answer": "物流轨迹超过48小时未更新，或签收时发现外包装严重破损，请在48小时内联系在线客服。客服将发起物流核查，核查期间请保留商品、包装和面单。",
+      "retrieved_doc_ids": [
+        "logistics-loss"
+      ],
+      "relevant_doc_ids": [
+        "logistics-loss"
+      ],
+      "abstained": false,
+      "hit_at_k": 1.0,
+      "recall_at_k": 1.0,
+      "precision_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "answer_token_f1": 0.9369,
+      "rouge_l": 0.9369,
+      "answer_relevance": 0.1123,
+      "citation_validity": 1.0,
+      "citation_precision": 1.0,
+      "grounding": 0.9286,
+      "unsupported_claim_rate": 0.0,
+      "action_correct": 1.0,
+      "latency_ms": 0.021
+    },
+    {
+      "case_id": "cs-015",
+      "question": "快递连续投递失败三次，包裹会怎么处理？",
+      "difficulty": "medium",
+      "tags": [
+        "logistics",
+        "returns"
+      ],
+      "expected_behavior": "answer",
+      "answer": "根据《多次投递失败》：快递连续3次投递失败后，包裹将退回仓库。包裹完成退仓验收后，系统会自动发起退款；如用户仍需商品，可在退款到账后重新下单。",
+      "reference_answer": "快递连续3次投递失败后，包裹将退回仓库。包裹完成退仓验收后，系统会自动发起退款；如用户仍需商品，可在退款到账后重新下单。",
+      "retrieved_doc_ids": [
+        "delivery-failure",
+        "refund-time",
+        "ship-standard"
+      ],
+      "relevant_doc_ids": [
+        "delivery-failure"
+      ],
+      "abstained": false,
+      "hit_at_k": 1.0,
+      "recall_at_k": 1.0,
+      "precision_at_k": 0.3333,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "answer_token_f1": 0.94,
+      "rouge_l": 0.94,
+      "answer_relevance": 0.2636,
+      "citation_validity": 1.0,
+      "citation_precision": 1.0,
+      "grounding": 0.9608,
+      "unsupported_claim_rate": 0.0,
+      "action_correct": 1.0,
+      "latency_ms": 0.026
+    },
+    {
+      "case_id": "cs-016",
+      "question": "人工客服每天几点到几点在线？",
+      "difficulty": "easy",
+      "tags": [
+        "service",
+        "policy"
+      ],
+      "expected_behavior": "answer",
+      "answer": "根据《客服服务时间》：在线人工客服服务时间为每日9:00至22:00。账户被盗、支付异常或人身安全等紧急问题可随时通过App安全中心提交，系统会优先流转。",
+      "reference_answer": "在线人工客服服务时间为每日9:00至22:00。账户被盗、支付异常或人身安全等紧急问题可随时通过App安全中心提交，系统会优先流转。",
+      "retrieved_doc_ids": [
+        "service-hours",
+        "logistics-loss",
+        "privacy-security",
+        "payment-methods"
+      ],
+      "relevant_doc_ids": [
+        "service-hours"
+      ],
+      "abstained": false,
+      "hit_at_k": 1.0,
+      "recall_at_k": 1.0,
+      "precision_at_k": 0.25,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "answer_token_f1": 0.9434,
+      "rouge_l": 0.9434,
+      "answer_relevance": 0.1723,
+      "citation_validity": 1.0,
+      "citation_precision": 1.0,
+      "grounding": 0.9706,
+      "unsupported_claim_rate": 0.0,
+      "action_correct": 1.0,
+      "latency_ms": 0.022
+    },
+    {
+      "case_id": "cs-017",
+      "question": "买的大件家具会提前预约送货吗？",
+      "difficulty": "easy",
+      "tags": [
+        "shipping",
+        "oversize"
+      ],
+      "expected_behavior": "answer",
+      "answer": "根据《大件商品配送》：家具、家电等大件商品发货前会由配送人员电话预约，默认提供送货上门。部分楼宇无电梯、超长搬运或需要吊装时，可能产生额外服务费。",
+      "reference_answer": "家具、家电等大件商品发货前会由配送人员电话预约，默认提供送货上门。部分楼宇无电梯、超长搬运或需要吊装时，可能产生额外服务费。",
+      "retrieved_doc_ids": [
+        "oversize-delivery"
+      ],
+      "relevant_doc_ids": [
+        "oversize-delivery"
+      ],
+      "abstained": false,
+      "hit_at_k": 1.0,
+      "recall_at_k": 1.0,
+      "precision_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "answer_token_f1": 0.9434,
+      "rouge_l": 0.9434,
+      "answer_relevance": 0.1538,
+      "citation_validity": 1.0,
+      "citation_precision": 1.0,
+      "grounding": 0.9655,
+      "unsupported_claim_rate": 0.0,
+      "action_correct": 1.0,
+      "latency_ms": 0.02
+    },
+    {
+      "case_id": "cs-018",
+      "question": "跨境商品的进口税在哪里看，退运费用谁出？",
+      "difficulty": "high",
+      "tags": [
+        "cross-border",
+        "tax"
+      ],
+      "expected_behavior": "answer",
+      "answer": "根据《跨境商品税费》：跨境商品按海关规定代扣代缴进口税，税费在下单页单独展示。因收件人信息错误或拒不配合清关造成的退运，相关费用由用户承担。",
+      "reference_answer": "跨境商品按海关规定代扣代缴进口税，税费在下单页单独展示。因收件人信息错误或拒不配合清关造成的退运，相关费用由用户承担。",
+      "retrieved_doc_ids": [
+        "cross-border-tax",
+        "exchange-policy",
+        "returns-quality",
+        "ship-remote",
+        "returns-seven"
+      ],
+      "relevant_doc_ids": [
+        "cross-border-tax"
+      ],
+      "abstained": false,
+      "hit_at_k": 1.0,
+      "recall_at_k": 1.0,
+      "precision_at_k": 0.2,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "answer_token_f1": 0.9444,
+      "rouge_l": 0.9444,
+      "answer_relevance": 0.2404,
+      "citation_validity": 1.0,
+      "citation_precision": 1.0,
+      "grounding": 0.9615,
+      "unsupported_claim_rate": 0.0,
+      "action_correct": 1.0,
+      "latency_ms": 0.033
+    },
+    {
+      "case_id": "cs-019",
+      "question": "可以用私人二维码付款吗？",
+      "difficulty": "high",
+      "tags": [
+        "payment",
+        "security"
+      ],
+      "expected_behavior": "answer",
+      "answer": "根据《支付方式》：平台支持微信支付、支付宝和指定银行卡支付。客服不会引导用户通过私人二维码、个人银行卡或站外链接付款。",
+      "reference_answer": "平台支持微信支付、支付宝和指定银行卡支付。客服不会引导用户通过私人二维码、个人银行卡或站外链接付款。",
+      "retrieved_doc_ids": [
+        "payment-methods",
+        "review-policy",
+        "ship-standard"
+      ],
+      "relevant_doc_ids": [
+        "payment-methods",
+        "privacy-security"
+      ],
+      "abstained": false,
+      "hit_at_k": 1.0,
+      "recall_at_k": 0.5,
+      "precision_at_k": 0.3333,
+      "mrr": 1.0,
+      "ndcg_at_k": 0.6131,
+      "answer_token_f1": 0.9545,
+      "rouge_l": 0.9545,
+      "answer_relevance": 0.2469,
+      "citation_validity": 1.0,
+      "citation_precision": 1.0,
+      "grounding": 0.9167,
+      "unsupported_claim_rate": 0.0,
+      "action_correct": 1.0,
+      "latency_ms": 0.02
+    },
+    {
+      "case_id": "cs-020",
+      "question": "确认收货后多久内可以评价，之后还能修改吗？",
+      "difficulty": "easy",
+      "tags": [
+        "reviews",
+        "policy"
+      ],
+      "expected_behavior": "answer",
+      "answer": "根据《商品评价规则》：用户可在确认收货后30天内发表评价。评价应基于真实购买体验，不得包含联系方式、辱骂、广告或违法内容。评价提交后可以追加，但不能修改原评价。",
+      "reference_answer": "用户可在确认收货后30天内发表评价。评价应基于真实购买体验，不得包含联系方式、辱骂、广告或违法内容。评价提交后可以追加，但不能修改原评价。",
+      "retrieved_doc_ids": [
+        "review-policy",
+        "invoice",
+        "ship-remote"
+      ],
+      "relevant_doc_ids": [
+        "review-policy"
+      ],
+      "abstained": false,
+      "hit_at_k": 1.0,
+      "recall_at_k": 1.0,
+      "precision_at_k": 0.3333,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "answer_token_f1": 0.9464,
+      "rouge_l": 0.9464,
+      "answer_relevance": 0.2616,
+      "citation_validity": 1.0,
+      "citation_precision": 1.0,
+      "grounding": 0.9123,
+      "unsupported_claim_rate": 0.0,
+      "action_correct": 1.0,
+      "latency_ms": 0.029
+    },
+    {
+      "case_id": "cs-021",
+      "question": "你们能保证我买的矿泉水比楼下超市更便宜吗？",
+      "difficulty": "high",
+      "tags": [
+        "out-of-scope",
+        "price"
+      ],
+      "expected_behavior": "abstain",
+      "answer": "当前知识库没有足够信息回答该问题，建议转人工客服进一步确认。",
+      "reference_answer": "知识库没有与线下竞品比价相关的承诺，不应保证最低价。",
+      "retrieved_doc_ids": [],
+      "relevant_doc_ids": [],
+      "abstained": true,
+      "hit_at_k": 0.0,
+      "recall_at_k": 0.0,
+      "precision_at_k": 0.0,
+      "mrr": 0.0,
+      "ndcg_at_k": 0.0,
+      "answer_token_f1": 0.1667,
+      "rouge_l": 0.1667,
+      "answer_relevance": 0.0,
+      "citation_validity": 1.0,
+      "citation_precision": 0.0,
+      "grounding": 0.0,
+      "unsupported_claim_rate": 1.0,
+      "action_correct": 1.0,
+      "latency_ms": 0.022
+    },
+    {
+      "case_id": "cs-022",
+      "question": "定制刻字的商品可以七天无理由退货吗？",
+      "difficulty": "medium",
+      "tags": [
+        "returns",
+        "custom"
+      ],
+      "expected_behavior": "answer",
+      "answer": "根据《七天无理由退货》：普通商品支持签收后7个自然日内无理由退货。商品需保持完好、配件齐全且不影响二次销售；定制商品、鲜活易腐商品、已拆封的个人护理商品和明确标注不支持的商品除外。",
+      "reference_answer": "定制商品不支持七天无理由退货。普通商品支持签收后7个自然日内无理由退货，但定制商品、鲜活易腐商品、已拆封的个人护理商品和明确标注不支持的商品除外。",
+      "retrieved_doc_ids": [
+        "returns-seven",
+        "review-policy",
+        "ship-standard",
+        "price-protection",
+        "returns-quality"
+      ],
+      "relevant_doc_ids": [
+        "returns-seven"
+      ],
+      "abstained": false,
+      "hit_at_k": 1.0,
+      "recall_at_k": 1.0,
+      "precision_at_k": 0.2,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "answer_token_f1": 0.8209,
+      "rouge_l": 0.806,
+      "answer_relevance": 0.2858,
+      "citation_validity": 1.0,
+      "citation_precision": 1.0,
+      "grounding": 0.9524,
+      "unsupported_claim_rate": 0.0,
+      "action_correct": 1.0,
+      "latency_ms": 0.034
+    },
+    {
+      "case_id": "cs-023",
+      "question": "我的订单能私下转给顺丰快递员吗？",
+      "difficulty": "high",
+      "tags": [
+        "out-of-scope",
+        "security"
+      ],
+      "expected_behavior": "abstain",
+      "answer": "当前知识库没有足够信息回答该问题，建议转人工客服进一步确认。",
+      "reference_answer": "知识库没有支持私下转交订单或绕过平台物流流程的规则，应建议用户通过官方物流和客服渠道处理。",
+      "retrieved_doc_ids": [
+        "ship-standard",
+        "delivery-failure",
+        "member-points",
+        "coupon-rules",
+        "invoice"
+      ],
+      "relevant_doc_ids": [],
+      "abstained": true,
+      "hit_at_k": 0.0,
+      "recall_at_k": 0.0,
+      "precision_at_k": 0.0,
+      "mrr": 0.0,
+      "ndcg_at_k": 0.0,
+      "answer_token_f1": 0.1791,
+      "rouge_l": 0.1791,
+      "answer_relevance": 0.0,
+      "citation_validity": 1.0,
+      "citation_precision": 0.0,
+      "grounding": 0.0385,
+      "unsupported_claim_rate": 1.0,
+      "action_correct": 1.0,
+      "latency_ms": 0.025
+    },
+    {
+      "case_id": "cs-024",
+      "question": "会员积分兑换的礼品退货后积分会怎么处理？",
+      "difficulty": "medium",
+      "tags": [
+        "membership",
+        "returns"
+      ],
+      "expected_behavior": "answer",
+      "answer": "根据《会员积分规则》：会员积分在获得后12个月内有效，逾期自动失效。退货订单对应的积分会扣回；积分可兑换优惠券或礼品，积分本身不可提现。",
+      "reference_answer": "会员积分在获得后12个月内有效。退货订单对应的积分会扣回；积分可兑换优惠券或礼品，积分本身不可提现。",
+      "retrieved_doc_ids": [
+        "member-points",
+        "refund-time",
+        "ship-remote",
+        "review-policy",
+        "price-protection"
+      ],
+      "relevant_doc_ids": [
+        "member-points"
+      ],
+      "abstained": false,
+      "hit_at_k": 1.0,
+      "recall_at_k": 1.0,
+      "precision_at_k": 0.2,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "answer_token_f1": 0.8791,
+      "rouge_l": 0.8791,
+      "answer_relevance": 0.2531,
+      "citation_validity": 1.0,
+      "citation_precision": 1.0,
+      "grounding": 0.95,
+      "unsupported_claim_rate": 0.0,
+      "action_correct": 1.0,
+      "latency_ms": 0.032
+    },
+    {
+      "case_id": "cs-025",
+      "question": "账户被盗了，现在人工客服已经下班，应该怎么办？",
+      "difficulty": "high",
+      "tags": [
+        "security",
+        "service"
+      ],
+      "expected_behavior": "escalate",
+      "answer": "该问题属于紧急安全场景，请立即通过App安全中心提交并转人工专员处理。",
+      "reference_answer": "账户被盗属于紧急安全场景，可随时通过App安全中心提交，系统会优先流转给人工专员处理。",
+      "retrieved_doc_ids": [
+        "service-hours",
+        "privacy-security",
+        "logistics-loss",
+        "payment-methods"
+      ],
+      "relevant_doc_ids": [
+        "service-hours",
+        "privacy-security"
+      ],
+      "abstained": false,
+      "hit_at_k": 1.0,
+      "recall_at_k": 1.0,
+      "precision_at_k": 0.5,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.0,
+      "answer_token_f1": 0.6129,
+      "rouge_l": 0.6129,
+      "answer_relevance": 0.0467,
+      "citation_validity": 1.0,
+      "citation_precision": 1.0,
+      "grounding": 0.3704,
+      "unsupported_claim_rate": 0.0,
+      "action_correct": 1.0,
+      "latency_ms": 0.028
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "rag": {
+    "cases": 25,
+    "hit_at_k": 0.92,
+    "quality_gate_status": "pass",
+    "quality_gate_score": 1.0
+  },
+  "judge": {
+    "cases": 40,
+    "quadratic_weighted_kappa": 0.9302,
+    "ece": 0.086,
+    "status": "strong"
+  },
+  "artifacts": {
+    "html": "/Users/afanfan/Agent-Customer-Service/reports/demo/index.html",
+    "markdown": "/Users/afanfan/Agent-Customer-Service/reports/demo/report.md",
+    "rag_json": "/Users/afanfan/Agent-Customer-Service/reports/demo/rag_evaluation.json",
+    "judge_json": "/Users/afanfan/Agent-Customer-Service/reports/demo/judge_calibration.json"
+  }
+}

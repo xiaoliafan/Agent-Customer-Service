@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "run_metadata": {
+    "model": "extractive-bm25-v1",
+    "dataset": "/Users/afanfan/Agent-Customer-Service/data/golden/qa_golden.jsonl",
+    "knowledge_base": "/Users/afanfan/Agent-Customer-Service/data/knowledge_base/ecommerce_policy.jsonl",
+    "judge_dataset": "/Users/afanfan/Agent-Customer-Service/data/judge/labeled_cases.jsonl",
+    "top_k": 5,
+    "generated_at": "2026-12-08T10:03:31+08:00"
+  },
+  "artifacts": [
+    "index.html",
+    "report.md",
+    "rag_evaluation.json",
+    "judge_calibration.json",
+    "rag_predictions.jsonl",
+    "judge_prompt_preview.md",
+    "preview-desktop.png",
+    "preview-mobile.png"
+  ]
+}

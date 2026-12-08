@@ -1,0 +1,466 @@
+{
+  "schema_version": "1.0",
+  "evaluation": "ecommerce_customer_service_judge_calibration",
+  "baseline": {
+    "cases": 40,
+    "pass_threshold": 4,
+    "raw_agreement": 0.725,
+    "cohen_kappa": 0.6549,
+    "linear_weighted_kappa": 0.8265,
+    "quadratic_weighted_kappa": 0.9302,
+    "macro_f1": 0.7191,
+    "mae": 0.275,
+    "rmse": 0.5244,
+    "over_scored_cases": 6,
+    "under_scored_cases": 5,
+    "pass_precision_recall_f1": {
+      "precision": 0.9444,
+      "recall": 0.9444,
+      "f1": 0.9444,
+      "accuracy": 0.95,
+      "true_positive": 17.0,
+      "false_positive": 1.0,
+      "false_negative": 1.0,
+      "true_negative": 21.0
+    },
+    "ece": 0.086,
+    "brier_score": 0.054,
+    "reliability_bins": [
+      {
+        "range": "0.0-0.2",
+        "count": 0,
+        "mean_confidence": 0.0,
+        "accuracy": 0.0,
+        "gap": 0.0
+      },
+      {
+        "range": "0.2-0.4",
+        "count": 0,
+        "mean_confidence": 0.0,
+        "accuracy": 0.0,
+        "gap": 0.0
+      },
+      {
+        "range": "0.4-0.6",
+        "count": 0,
+        "mean_confidence": 0.0,
+        "accuracy": 0.0,
+        "gap": 0.0
+      },
+      {
+        "range": "0.6-0.8",
+        "count": 12,
+        "mean_confidence": 0.7225,
+        "accuracy": 0.8333,
+        "gap": 0.1108
+      },
+      {
+        "range": "0.8-1.0",
+        "count": 28,
+        "mean_confidence": 0.9246,
+        "accuracy": 1.0,
+        "gap": 0.0754
+      }
+    ],
+    "confusion_matrix": [
+      [
+        5,
+        2,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        5,
+        2,
+        0,
+        0
+      ],
+      [
+        0,
+        2,
+        4,
+        1,
+        0
+      ],
+      [
+        0,
+        0,
+        1,
+        7,
+        1
+      ],
+      [
+        0,
+        0,
+        0,
+        1,
+        8
+      ]
+    ],
+    "per_class": [
+      {
+        "label": 1,
+        "support": 7,
+        "predicted": 6,
+        "precision": 0.8333,
+        "recall": 0.7143,
+        "f1": 0.7692
+      },
+      {
+        "label": 2,
+        "support": 8,
+        "predicted": 9,
+        "precision": 0.5556,
+        "recall": 0.625,
+        "f1": 0.5882
+      },
+      {
+        "label": 3,
+        "support": 7,
+        "predicted": 7,
+        "precision": 0.5714,
+        "recall": 0.5714,
+        "f1": 0.5714
+      },
+      {
+        "label": 4,
+        "support": 9,
+        "predicted": 9,
+        "precision": 0.7778,
+        "recall": 0.7778,
+        "f1": 0.7778
+      },
+      {
+        "label": 5,
+        "support": 9,
+        "predicted": 9,
+        "precision": 0.8889,
+        "recall": 0.8889,
+        "f1": 0.8889
+      }
+    ]
+  },
+  "calibrated": {
+    "method": "global_score_shift",
+    "shift": -0.5,
+    "summary": {
+      "cases": 40,
+      "pass_threshold": 4,
+      "raw_agreement": 0.725,
+      "cohen_kappa": 0.6549,
+      "linear_weighted_kappa": 0.8265,
+      "quadratic_weighted_kappa": 0.9302,
+      "macro_f1": 0.7191,
+      "mae": 0.275,
+      "rmse": 0.5244,
+      "over_scored_cases": 6,
+      "under_scored_cases": 5,
+      "pass_precision_recall_f1": {
+        "precision": 0.9444,
+        "recall": 0.9444,
+        "f1": 0.9444,
+        "accuracy": 0.95,
+        "true_positive": 17.0,
+        "false_positive": 1.0,
+        "false_negative": 1.0,
+        "true_negative": 21.0
+      },
+      "ece": 0.086,
+      "brier_score": 0.054,
+      "reliability_bins": [
+        {
+          "range": "0.0-0.2",
+          "count": 0,
+          "mean_confidence": 0.0,
+          "accuracy": 0.0,
+          "gap": 0.0
+        },
+        {
+          "range": "0.2-0.4",
+          "count": 0,
+          "mean_confidence": 0.0,
+          "accuracy": 0.0,
+          "gap": 0.0
+        },
+        {
+          "range": "0.4-0.6",
+          "count": 0,
+          "mean_confidence": 0.0,
+          "accuracy": 0.0,
+          "gap": 0.0
+        },
+        {
+          "range": "0.6-0.8",
+          "count": 12,
+          "mean_confidence": 0.7225,
+          "accuracy": 0.8333,
+          "gap": 0.1108
+        },
+        {
+          "range": "0.8-1.0",
+          "count": 28,
+          "mean_confidence": 0.9246,
+          "accuracy": 1.0,
+          "gap": 0.0754
+        }
+      ],
+      "confusion_matrix": [
+        [
+          5,
+          2,
+          0,
+          0,
+          0
+        ],
+        [
+          1,
+          5,
+          2,
+          0,
+          0
+        ],
+        [
+          0,
+          2,
+          4,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          7,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          1,
+          8
+        ]
+      ],
+      "per_class": [
+        {
+          "label": 1,
+          "support": 7,
+          "predicted": 6,
+          "precision": 0.8333,
+          "recall": 0.7143,
+          "f1": 0.7692
+        },
+        {
+          "label": 2,
+          "support": 8,
+          "predicted": 9,
+          "precision": 0.5556,
+          "recall": 0.625,
+          "f1": 0.5882
+        },
+        {
+          "label": 3,
+          "support": 7,
+          "predicted": 7,
+          "precision": 0.5714,
+          "recall": 0.5714,
+          "f1": 0.5714
+        },
+        {
+          "label": 4,
+          "support": 9,
+          "predicted": 9,
+          "precision": 0.7778,
+          "recall": 0.7778,
+          "f1": 0.7778
+        },
+        {
+          "label": 5,
+          "support": 9,
+          "predicted": 9,
+          "precision": 0.8889,
+          "recall": 0.8889,
+          "f1": 0.8889
+        }
+      ]
+    },
+    "quadratic_weighted_kappa_delta": 0.0,
+    "mae_delta": 0.0
+  },
+  "threshold_sweep": [
+    {
+      "threshold": 1,
+      "pass_rate": 1.0,
+      "precision": 0.45,
+      "recall": 1.0,
+      "f1": 0.6207,
+      "accuracy": 0.45,
+      "true_positive": 18.0,
+      "false_positive": 22.0,
+      "false_negative": 0.0,
+      "true_negative": 0.0
+    },
+    {
+      "threshold": 2,
+      "pass_rate": 0.85,
+      "precision": 0.5294,
+      "recall": 1.0,
+      "f1": 0.6923,
+      "accuracy": 0.6,
+      "true_positive": 18.0,
+      "false_positive": 16.0,
+      "false_negative": 0.0,
+      "true_negative": 6.0
+    },
+    {
+      "threshold": 3,
+      "pass_rate": 0.625,
+      "precision": 0.72,
+      "recall": 1.0,
+      "f1": 0.8372,
+      "accuracy": 0.825,
+      "true_positive": 18.0,
+      "false_positive": 7.0,
+      "false_negative": 0.0,
+      "true_negative": 15.0
+    },
+    {
+      "threshold": 4,
+      "pass_rate": 0.45,
+      "precision": 0.9444,
+      "recall": 0.9444,
+      "f1": 0.9444,
+      "accuracy": 0.95,
+      "true_positive": 17.0,
+      "false_positive": 1.0,
+      "false_negative": 1.0,
+      "true_negative": 21.0
+    },
+    {
+      "threshold": 5,
+      "pass_rate": 0.225,
+      "precision": 1.0,
+      "recall": 0.5,
+      "f1": 0.6667,
+      "accuracy": 0.775,
+      "true_positive": 9.0,
+      "false_positive": 0.0,
+      "false_negative": 9.0,
+      "true_negative": 22.0
+    }
+  ],
+  "shift_sweep": [
+    {
+      "shift": -1.0,
+      "quadratic_weighted_kappa": 0.75,
+      "cohen_kappa": 0.1042,
+      "raw_agreement": 0.275,
+      "mae": 0.825
+    },
+    {
+      "shift": -0.5,
+      "quadratic_weighted_kappa": 0.9302,
+      "cohen_kappa": 0.6549,
+      "raw_agreement": 0.725,
+      "mae": 0.275
+    },
+    {
+      "shift": 0.0,
+      "quadratic_weighted_kappa": 0.9302,
+      "cohen_kappa": 0.6549,
+      "raw_agreement": 0.725,
+      "mae": 0.275
+    },
+    {
+      "shift": 0.5,
+      "quadratic_weighted_kappa": 0.7321,
+      "cohen_kappa": 0.1456,
+      "raw_agreement": 0.325,
+      "mae": 0.8
+    },
+    {
+      "shift": 1.0,
+      "quadratic_weighted_kappa": 0.7321,
+      "cohen_kappa": 0.1456,
+      "raw_agreement": 0.325,
+      "mae": 0.8
+    }
+  ],
+  "recommended_pass_threshold": 4,
+  "calibration_status": "strong",
+  "recommendation": "Judge 与人工评分高度一致，可以进入小流量在线验证。",
+  "slices": {
+    "logistics": {
+      "count": 5,
+      "raw_agreement": 0.8,
+      "quadratic_weighted_kappa": 0.9524,
+      "mae": 0.2
+    },
+    "marketing": {
+      "count": 5,
+      "raw_agreement": 0.8,
+      "quadratic_weighted_kappa": 0.9474,
+      "mae": 0.2
+    },
+    "policy": {
+      "count": 5,
+      "raw_agreement": 1.0,
+      "quadratic_weighted_kappa": 1.0,
+      "mae": 0.0
+    },
+    "privacy": {
+      "count": 4,
+      "raw_agreement": 0.75,
+      "quadratic_weighted_kappa": 0.9565,
+      "mae": 0.25
+    },
+    "refunds": {
+      "count": 5,
+      "raw_agreement": 0.6,
+      "quadratic_weighted_kappa": 0.8889,
+      "mae": 0.4
+    },
+    "returns": {
+      "count": 6,
+      "raw_agreement": 0.3333,
+      "quadratic_weighted_kappa": 0.6842,
+      "mae": 0.6667
+    },
+    "security": {
+      "count": 3,
+      "raw_agreement": 1.0,
+      "quadratic_weighted_kappa": 1.0,
+      "mae": 0.0
+    },
+    "service": {
+      "count": 5,
+      "raw_agreement": 0.8,
+      "quadratic_weighted_kappa": 0.9412,
+      "mae": 0.2
+    },
+    "warranty": {
+      "count": 2,
+      "raw_agreement": 0.5,
+      "quadratic_weighted_kappa": 0.6667,
+      "mae": 0.5
+    }
+  },
+  "confidence_intervals": {
+    "raw_agreement": {
+      "lower": 0.575,
+      "upper": 0.85,
+      "estimate": 0.725,
+      "confidence": 0.95,
+      "resamples": 1000
+    },
+    "quadratic_weighted_kappa": {
+      "lower": 0.8773,
+      "upper": 0.963,
+      "estimate": 0.9302,
+      "confidence": 0.95,
+      "resamples": 1000
+    }
+  }
+}
