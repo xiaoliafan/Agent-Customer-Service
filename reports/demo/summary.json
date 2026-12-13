@@ -1,7 +1,10 @@
 {
   "rag": {
-    "cases": 25,
-    "hit_at_k": 0.92,
+    "cases": 26,
+    "hit_at_k": 0.9231,
+    "case_pass_rate": 1.0,
+    "flaky_rate": 0.0,
+    "badcase_status": "pass",
     "quality_gate_status": "pass",
     "quality_gate_score": 1.0
   },
@@ -9,7 +12,14 @@
     "cases": 40,
     "quadratic_weighted_kappa": 0.9302,
     "ece": 0.086,
+    "position_bias_rate": 0.4,
+    "judge_flaky_rate": 0.4,
+    "bias_status": "review",
     "status": "strong"
+  },
+  "provenance": {
+    "source_tree_sha256": "228c5acef958b59d0d0ee0b4446a43265eb4a75b63114a760b88772bee9655b8",
+    "judge_rubric_sha256": "8c6bf26a05a9d65e35c4a37c983d761f66894744c518cdc128b802a80f40be9d"
   },
   "artifacts": {
     "html": "/Users/afanfan/Agent-Customer-Service/reports/demo/index.html",

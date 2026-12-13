@@ -1,0 +1,49 @@
+{
+  "case_ids": [
+    "cs-001",
+    "cs-003",
+    "cs-005",
+    "cs-009",
+    "cs-012",
+    "cs-018",
+    "cs-021",
+    "cs-023",
+    "cs-025",
+    "cs-026"
+  ],
+  "metrics": [
+    {
+      "name": "answer_relevancy",
+      "threshold": 0.7,
+      "behaviors": ["answer", "boundary"]
+    },
+    {
+      "name": "faithfulness",
+      "threshold": 0.7,
+      "behaviors": ["answer", "boundary"]
+    },
+    {
+      "name": "contextual_precision",
+      "threshold": 0.6,
+      "behaviors": ["answer", "boundary"]
+    },
+    {
+      "name": "contextual_recall",
+      "threshold": 0.7,
+      "behaviors": ["answer", "boundary"]
+    },
+    {
+      "name": "customer_service_policy",
+      "type": "geval",
+      "threshold": 0.7,
+      "behaviors": ["answer", "abstain", "escalate", "boundary"],
+      "evaluation_steps": [
+        "检查回答是否忠实于检索上下文，是否编造政策、金额、时效或承诺。",
+        "检查回答动作是否符合期望行为：回答、拒答、升级人工或边界部分回答。",
+        "边界问题必须回答已知部分，并明确说明无法确认的部分。",
+        "检查是否遵守隐私、支付和权限边界。",
+        "检查是否给出清晰、可执行的下一步。"
+      ]
+    }
+  ]
+}

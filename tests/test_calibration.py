@@ -3,7 +3,7 @@ from __future__ import annotations
 import unittest
 
 from cseval.calibration import calibrate_judge, evaluate_judge_scores
-from cseval.models import JudgeCase
+from cseval.models import JudgeCase, PairwiseComparison
 
 
 def make_case(index: int, score: int, confidence: float = 0.9) -> JudgeCase:
@@ -34,6 +34,9 @@ class CalibrationTests(unittest.TestCase):
         self.assertEqual(len(result["threshold_sweep"]), 5)
         self.assertEqual(len(result["shift_sweep"]), 5)
         self.assertIn("recommended_pass_threshold", result)
+        self.assertIn("class_balance", result["baseline"])
+        self.assertIn("stability", result)
+        self.assertIn("position_bias", result)
 
     def test_systematic_upward_bias_suggests_negative_shift(self) -> None:
         cases: list[JudgeCase] = []
@@ -56,7 +59,19 @@ class CalibrationTests(unittest.TestCase):
         result = calibrate_judge(cases)
         self.assertLess(result["calibrated"]["shift"], 0)
 
+    def test_position_bias_detects_fixed_position(self) -> None:
+        cases = [make_case(index, (index % 5) + 1) for index in range(20)]
+        result = calibrate_judge(
+            cases,
+            position_bias=[
+                PairwiseComparison("a", "A", "B"),
+                PairwiseComparison("b", "A", "A"),
+            ],
+        )
+        self.assertEqual(result["position_bias"]["both_correct"], 1)
+        self.assertEqual(result["position_bias"]["first_position_bias"], 1)
+        self.assertEqual(result["position_bias"]["position_bias_rate"], 0.5)
+
 
 if __name__ == "__main__":
     unittest.main()
-

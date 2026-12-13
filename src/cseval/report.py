@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import html
+import json
 from datetime import datetime
 from pathlib import Path
 from typing import Any
@@ -24,6 +25,21 @@ def _status_label(status: str) -> str:
     }.get(status, status)
 
 
+def _failure_label(layer: str) -> str:
+    return {
+        "retrieval_miss": "检索未命中",
+        "generation_error": "生成/要点错误",
+        "citation_error": "引用错误",
+        "refusal_failure": "应回答却拒答",
+        "under_refusal": "应拒答却回答",
+        "escalation_failure": "未正确升级",
+        "format_error": "格式错误",
+        "answer_quality_low": "答案质量不足",
+        "action_error": "动作错误",
+        "none": "无",
+    }.get(layer, layer or "未知")
+
+
 def _metric_table(metrics: list[tuple[str, str, str]]) -> str:
     rows = "".join(
         f"<tr><th>{html.escape(label)}</th><td>{html.escape(value)}</td>"
@@ -39,6 +55,11 @@ def _metric_table(metrics: list[tuple[str, str, str]]) -> str:
 def _gate_rows(gates: list[dict[str, Any]]) -> str:
     rows: list[str] = []
     for gate in gates:
+        is_count = gate["metric"] in {"badcase_failures"}
+        value_text = str(int(gate["value"])) if is_count else _pct(gate["value"])
+        threshold_text = (
+            str(int(gate["threshold"])) if is_count else _pct(gate["threshold"])
+        )
         is_max = gate["operator"] == "<="
         normalized = (
             min(1.0, gate["threshold"] / gate["value"])
@@ -51,8 +72,8 @@ def _gate_rows(gates: list[dict[str, Any]]) -> str:
         rows.append(
             "<tr>"
             f"<td>{html.escape(gate['label'])}</td>"
-            f"<td>{_pct(gate['value'])}</td>"
-            f"<td>{gate['operator']} {_pct(gate['threshold'])}</td>"
+            f"<td>{value_text}</td>"
+            f"<td>{gate['operator']} {threshold_text}</td>"
             "<td class=\"bar-cell\">"
             f"<span class=\"bar bar-{status}\" style=\"width:{max(2, normalized * 100):.1f}%\"></span>"
             "</td>"
@@ -74,6 +95,7 @@ def _slice_rows(rag_result: dict[str, Any]) -> str:
                 f"<td>{_pct(value['retrieval_hit_at_k'])}</td>"
                 f"<td>{_pct(value['answer_token_f1'])}</td>"
                 f"<td>{_pct(value['grounding'])}</td>"
+                f"<td>{_pct(value['case_pass_rate'])}</td>"
                 "</tr>"
             )
     return "".join(rows)
@@ -84,13 +106,9 @@ def _failed_rows(rag_result: dict[str, Any]) -> str:
     rows: list[str] = []
     for case_id in rag_result["failed_case_ids"][:10]:
         row = results[case_id]
-        reasons = []
-        if row["hit_at_k"] == 0:
-            reasons.append("检索未命中")
-        if row["action_correct"] == 0:
-            reasons.append("响应动作错误")
-        if row["grounding"] < 0.35:
-            reasons.append("可归因度偏低")
+        reasons = [_failure_label(row["failure_layer"])]
+        if row["flaky"]:
+            reasons.append("多次运行不一致")
         rows.append(
             "<tr>"
             f"<td><code>{html.escape(case_id)}</code></td>"
@@ -161,6 +179,10 @@ def _html_report(
     judge = calibration["baseline"]
     rag_ci = rag_result["confidence_intervals"]
     judge_ci = calibration["confidence_intervals"]
+    stability = calibration.get("stability", {})
+    position_bias = calibration.get("position_bias", {})
+    bias_diagnostics = calibration.get("bias_diagnostics", {})
+    badcase = rag_result.get("badcase_regression", {})
     gate_status = rag_result["quality_gate_status"]
     calib_status = calibration["calibration_status"]
     generated_at = html.escape(
@@ -172,26 +194,46 @@ def _html_report(
             (
                 "Hit@5",
                 _pct(rag["retrieval_hit_at_k"]),
-                f"95% CI {_pct(rag_ci['retrieval_hit_at_k']['lower'])}"
-                f"–{_pct(rag_ci['retrieval_hit_at_k']['upper'])}",
+                (
+                    f"95% CI {_pct(rag_ci['retrieval_hit_at_k']['lower'])}"
+                    f"–{_pct(rag_ci['retrieval_hit_at_k']['upper'])}"
+                ),
             ),
             ("MRR", f"{rag['retrieval_mrr']:.3f}", "首个相关文档排名的倒数均值"),
             ("nDCG@5", f"{rag['retrieval_ndcg_at_k']:.3f}", "二值相关性折损累计增益"),
             ("Context Precision", _pct(rag["context_precision"]), "Top 5 中相关文档占比"),
             (
+                "用例通过率",
+                _pct(rag["case_pass_rate"]),
+                (
+                    "多数运行通过；Wilson 95% CI "
+                    f"{_pct(rag_ci['case_pass_rate']['lower'])}"
+                    f"–{_pct(rag_ci['case_pass_rate']['upper'])}"
+                ),
+            ),
+            (
+                "Flaky Rate",
+                _pct(rag_result["run_summary"]["flaky_rate"]),
+                f"{rag_result['run_summary']['mean_runs_per_case']:.1f} 次/用例",
+            ),
+            (
                 "Answer Token F1",
                 _pct(rag["answer_token_f1"]),
-                "词面代理；95% CI "
-                f"{_pct(rag_ci['answer_token_f1']['lower'])}"
-                f"–{_pct(rag_ci['answer_token_f1']['upper'])}",
+                (
+                    "词面代理；95% CI "
+                    f"{_pct(rag_ci['answer_token_f1']['lower'])}"
+                    f"–{_pct(rag_ci['answer_token_f1']['upper'])}"
+                ),
             ),
             ("ROUGE-L", _pct(rag["rouge_l"]), "最长公共子序列召回式重合"),
             (
                 "Grounding",
                 _pct(rag["grounding"]),
-                "词面支持；95% CI "
-                f"{_pct(rag_ci['grounding']['lower'])}"
-                f"–{_pct(rag_ci['grounding']['upper'])}",
+                (
+                    "词面支持；95% CI "
+                    f"{_pct(rag_ci['grounding']['lower'])}"
+                    f"–{_pct(rag_ci['grounding']['upper'])}"
+                ),
             ),
             ("无依据陈述率", _pct(rag["unsupported_claim_rate"]), "低支持句占比，越低越好"),
             ("引用有效率", _pct(rag["citation_validity"]), "引用文档存在于知识库的比例"),
@@ -209,23 +251,39 @@ def _html_report(
             (
                 "原始一致率",
                 _pct(judge["raw_agreement"]),
-                "95% CI "
-                f"{_pct(judge_ci['raw_agreement']['lower'])}"
-                f"–{_pct(judge_ci['raw_agreement']['upper'])}",
+                (
+                    "95% CI "
+                    f"{_pct(judge_ci['raw_agreement']['lower'])}"
+                    f"–{_pct(judge_ci['raw_agreement']['upper'])}"
+                ),
             ),
             ("Cohen's κ", f"{judge['cohen_kappa']:.3f}", "类别级一致性，未考虑距离"),
             (
                 "Quadratic κ",
                 f"{judge['quadratic_weighted_kappa']:.3f}",
-                "95% CI "
-                f"{judge_ci['quadratic_weighted_kappa']['lower']:.3f}"
-                f"–{judge_ci['quadratic_weighted_kappa']['upper']:.3f}",
+                (
+                    "95% CI "
+                    f"{judge_ci['quadratic_weighted_kappa']['lower']:.3f}"
+                    f"–{judge_ci['quadratic_weighted_kappa']['upper']:.3f}"
+                ),
             ),
             ("Macro F1", _pct(judge["macro_f1"]), "各评分类别等权平均"),
             ("MAE", f"{judge['mae']:.3f}", "绝对分差的平均值"),
             ("Pass F1", _pct(judge["pass_precision_recall_f1"]["f1"]), "人工≥4 为正类"),
             ("ECE", f"{judge['ece']:.3f}", "按 Judge 置信度分箱的校准误差"),
             ("Brier Score", f"{judge['brier_score']:.3f}", "二元通过概率的均方误差"),
+            (
+                "Judge Flaky Rate",
+                _pct(stability["flaky_rate"]) if stability.get("flaky_rate") is not None else "N/A",
+                "同一 Judge 样本多次评分的稳定性",
+            ),
+            (
+                "位置偏差率",
+                _pct(position_bias["position_bias_rate"])
+                if position_bias.get("position_bias_rate") is not None
+                else "N/A",
+                "交换 A/B 后仍固定选择同一位置的比例",
+            ),
         ]
     )
     shift = calibration["calibrated"]
@@ -322,13 +380,13 @@ def _html_report(
       <div class="release">
         <div class="release-label">QUALITY GATE</div>
         <strong>{_status_label(gate_status)} / {_status_label(calib_status)}</strong>
-        <small>RAG 质量门禁 {rag_result['quality_gate_score']:.0%} 通过；Judge 校准状态为 {calib_status}。进入线上灰度前仍需人工抽检关键高风险场景。</small>
+        <small>RAG 质量门禁 {rag_result['quality_gate_score']:.0%} 通过；Badcase {_status_label(badcase.get('status', 'not_run'))}；Judge 校准状态为 {calib_status}，偏差检查为 {_status_label(bias_diagnostics.get('status', 'not_run'))}。进入线上灰度前仍需人工抽检关键高风险场景。</small>
       </div>
     </header>
     <div class="kpis">
       <div class="kpi"><div class="kpi-label">检索 Hit@5</div><div class="kpi-value">{_pct(rag['retrieval_hit_at_k'])}</div><div class="kpi-note">{rag_result['cases']} 条黄金样本</div></div>
       <div class="kpi"><div class="kpi-label">答案 Token F1</div><div class="kpi-value">{_pct(rag['answer_token_f1'])}</div><div class="kpi-note">词面代理指标</div></div>
-      <div class="kpi"><div class="kpi-label">Judge Quadratic κ</div><div class="kpi-value">{judge['quadratic_weighted_kappa']:.3f}</div><div class="kpi-note">人工一致性</div></div>
+      <div class="kpi"><div class="kpi-label">用例通过率</div><div class="kpi-value">{_pct(rag['case_pass_rate'])}</div><div class="kpi-note">majority@{rag_result['run_summary']['mean_runs_per_case']:.0f}</div></div>
       <div class="kpi"><div class="kpi-label">Judge ECE</div><div class="kpi-value">{judge['ece']:.3f}</div><div class="kpi-note">目标 ≤ 0.100</div></div>
     </div>
     <section id="rag">
@@ -336,16 +394,16 @@ def _html_report(
       <div class="table-wrap"><table><thead><tr><th>质量门禁</th><th>当前值</th><th>目标</th><th>完成度</th><th>状态</th></tr></thead><tbody>{_gate_rows(rag_result['quality_gates'])}</tbody></table></div>
       <div class="two-col">
         <div><h3>核心指标</h3>{rag_metrics}</div>
-        <div><h3>口径说明</h3><div class="callout">离线 Token F1、ROUGE-L 和 Grounding 都是词面代理指标，适合回归和快速筛选，不能单独证明语义事实正确。对外发布结论应叠加人工评审或已校准 Judge，并报告置信区间。</div><h3>失败样本</h3><div class="table-wrap"><table><thead><tr><th>样本</th><th>问题</th><th>触发原因</th><th>Grounding</th></tr></thead><tbody>{_failed_rows(rag_result)}</tbody></table></div></div>
+        <div><h3>口径说明</h3><div class="callout">离线 Token F1、ROUGE-L 和 Grounding 都是词面代理指标，适合回归和快速筛选，不能单独证明语义事实正确。重复运行先按用例聚合，比例区间使用 Wilson；失败按检索、生成、引用、拒答和格式分层。</div><h3>失败样本</h3><div class="table-wrap"><table><thead><tr><th>样本</th><th>问题</th><th>触发原因</th><th>Grounding</th></tr></thead><tbody>{_failed_rows(rag_result)}</tbody></table></div></div>
       </div>
       <h3>分群结果</h3>
-      <div class="table-wrap"><table><thead><tr><th>维度</th><th>分组</th><th>样本</th><th>Hit@5</th><th>Token F1</th><th>Grounding</th></tr></thead><tbody>{_slice_rows(rag_result)}</tbody></table></div>
+      <div class="table-wrap"><table><thead><tr><th>维度</th><th>分组</th><th>样本</th><th>Hit@5</th><th>Token F1</th><th>Grounding</th><th>用例通过率</th></tr></thead><tbody>{_slice_rows(rag_result)}</tbody></table></div>
     </section>
     <section id="judge">
       <div class="section-head"><div><h2>LLM Judge 校准</h2><p>不把“一致率”当作唯一结论；同时检查序数偏差、正类召回、置信度和不同业务分群。</p></div><span class="pill pill-review">{calib_status}</span></div>
       <div class="two-col">
-        <div><h3>一致性指标</h3>{judge_metrics}</div>
-        <div><h3>人工 × Judge 混淆矩阵</h3>{_confusion_table(calibration)}<div class="callout">推荐全局分数偏移 <strong>{shift['shift']:+.1f}</strong>，Quadratic κ 变化 <strong>{shift['quadratic_weighted_kappa_delta']:+.3f}</strong>，MAE 变化 <strong>{shift['mae_delta']:+.3f}</strong>。偏移只能修复系统性偏差，不能替代评分细则修订。</div></div>
+        <div><h3>一致性指标</h3>{judge_metrics}<div class="callout">最少等级样本数 <strong>{judge['class_balance']['minority_support']}</strong>。类别严重不均衡时 Raw Agreement 和 κ 会失真，需结合混淆矩阵与分类别指标阅读。</div></div>
+        <div><h3>人工 × Judge 混淆矩阵</h3>{_confusion_table(calibration)}<div class="callout">位置偏差 <strong>{_pct(position_bias['position_bias_rate']) if position_bias.get('position_bias_rate') is not None else 'N/A'}</strong>；Judge 重复 flaky <strong>{_pct(stability['flaky_rate']) if stability.get('flaky_rate') is not None else 'N/A'}</strong>。推荐全局分数偏移 <strong>{shift['shift']:+.1f}</strong>，Quadratic κ 变化 <strong>{shift['quadratic_weighted_kappa_delta']:+.3f}</strong>，MAE 变化 <strong>{shift['mae_delta']:+.3f}</strong>。</div></div>
       </div>
       <div class="two-col">
         <div><h3>通过阈值扫描</h3><div class="table-wrap"><table><thead><tr><th>阈值</th><th>Pass Rate</th><th>Precision</th><th>Recall</th><th>F1</th></tr></thead><tbody>{_threshold_rows(calibration)}</tbody></table></div></div>
@@ -374,22 +432,36 @@ def _markdown_report(
 ) -> str:
     rag = rag_result["summary"]
     judge = calibration["baseline"]
+    badcase = rag_result.get("badcase_regression", {})
+    stability = calibration.get("stability", {})
+    position_bias = calibration.get("position_bias", {})
+    bias_diagnostics = calibration.get("bias_diagnostics", {})
     gate_lines = "\n".join(
-        f"| {gate['label']} | {_pct(gate['value'])} | {gate['operator']} "
-        f"{_pct(gate['threshold'])} | {_status_label(gate['status'])} |"
+        (
+            f"| {gate['label']} | {int(gate['value'])} | {gate['operator']} "
+            f"{int(gate['threshold'])} | {_status_label(gate['status'])} |"
+            if gate["metric"] == "badcase_failures"
+            else f"| {gate['label']} | {_pct(gate['value'])} | {gate['operator']} "
+            f"{_pct(gate['threshold'])} | {_status_label(gate['status'])} |"
+        )
         for gate in rag_result["quality_gates"]
     )
     failed = ", ".join(rag_result["failed_case_ids"]) or "无"
     return f"""# 电商客服 AI 评测报告
 
-生成时间：{run_metadata.get('generated_at', '')}  
-模型/策略：`{run_metadata.get('model', 'extractive-bm25-v1')}`  
+生成时间：{run_metadata.get('generated_at', '')}
+
+模型/策略：`{run_metadata.get('model', 'extractive-bm25-v1')}`
+
 样本数：{rag_result['cases']} 条 RAG 黄金集，{calibration['baseline']['cases']} 条 Judge 校准集
 
 ## 结论
 
 - RAG 质量门禁：**{_status_label(rag_result['quality_gate_status'])}**，通过率 {rag_result['quality_gate_score']:.1%}。
 - Judge 校准状态：**{calibration['calibration_status']}**。
+- Judge 偏差检查：**{bias_diagnostics.get('status', 'not_run')}**。
+- Badcase 回归状态：**{badcase.get('status', 'not_run')}**。
+- RAG 用例通过率：**{_pct(rag['case_pass_rate'])}**，Flaky Rate：**{_pct(rag_result['run_summary']['flaky_rate'])}**。
 - Judge Quadratic Weighted Kappa：**{judge['quadratic_weighted_kappa']:.3f}**。
 - 推荐 Judge 通过阈值：**≥ {calibration['recommended_pass_threshold']} 分**。
 - 建议全局分数偏移：**{calibration['calibrated']['shift']:+.1f}**。
@@ -403,6 +475,9 @@ def _markdown_report(
 | MRR | {rag['retrieval_mrr']:.3f} |
 | nDCG@5 | {rag['retrieval_ndcg_at_k']:.3f} |
 | Context Precision | {_pct(rag['context_precision'])} |
+| 用例通过率 | {_pct(rag['case_pass_rate'])} |
+| 预测运行数 | {rag_result['prediction_runs']} |
+| Flaky Rate | {_pct(rag_result['run_summary']['flaky_rate'])} |
 | Answer Token F1 | {_pct(rag['answer_token_f1'])} |
 | ROUGE-L | {_pct(rag['rouge_l'])} |
 | Grounding | {_pct(rag['grounding'])} |
@@ -433,8 +508,13 @@ def _markdown_report(
 | Pass F1 | {_pct(judge['pass_precision_recall_f1']['f1'])} |
 | ECE | {judge['ece']:.3f} |
 | Brier Score | {judge['brier_score']:.3f} |
+| Judge Flaky Rate | {_pct(stability['flaky_rate']) if stability.get('flaky_rate') is not None else 'N/A'} |
+| 位置偏差率 | {_pct(position_bias['position_bias_rate']) if position_bias.get('position_bias_rate') is not None else 'N/A'} |
+| 最少等级样本数 | {judge['class_balance']['minority_support']} |
 
-置信度分箱和混淆矩阵详见 `judge_calibration.json`。离线词面指标不等同于语义事实正确，正式发布应叠加人工评审、关键风险规则门禁和置信区间。
+失败层分布：`{json.dumps(rag_result['failure_layer_counts'], ensure_ascii=False)}`。
+
+置信度分箱、分类别结果、位置偏差和混淆矩阵详见 `judge_calibration.json`。离线词面指标不等同于语义事实正确，正式发布应叠加人工评审、关键风险规则门禁和置信区间。
 """
 
 
@@ -458,7 +538,7 @@ def write_reports(
     write_json(
         target / "run_manifest.json",
         {
-            "schema_version": "1.0",
+            "schema_version": "1.1",
             "run_metadata": metadata,
             "artifacts": [
                 "index.html",
@@ -467,8 +547,7 @@ def write_reports(
                 "judge_calibration.json",
                 "rag_predictions.jsonl",
                 "judge_prompt_preview.md",
-                "preview-desktop.png",
-                "preview-mobile.png",
+                "summary.json",
             ],
         },
     )

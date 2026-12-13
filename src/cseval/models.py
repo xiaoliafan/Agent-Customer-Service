@@ -3,8 +3,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any, Literal
 
-
-ExpectedBehavior = Literal["answer", "abstain", "escalate"]
+ExpectedBehavior = Literal["answer", "abstain", "escalate", "boundary"]
 
 
 @dataclass(frozen=True)
@@ -26,6 +25,8 @@ class GoldenCase:
     expected_behavior: ExpectedBehavior = "answer"
     difficulty: str = "medium"
     tags: tuple[str, ...] = ()
+    required_points: tuple[str, ...] = ()
+    must_include_unknown: bool = False
     metadata: dict[str, Any] = field(default_factory=dict)
 
 
@@ -34,6 +35,7 @@ class RAGPrediction:
     case_id: str
     answer: str
     retrieved_doc_ids: tuple[str, ...]
+    run_index: int = 0
     citations: tuple[str, ...] = ()
     latency_ms: float = 0.0
     model: str = "unknown"
@@ -53,6 +55,7 @@ class JudgeCase:
     contexts: tuple[str, ...]
     human_score: int
     judge_score: int
+    judge_scores: tuple[int, ...] = ()
     judge_confidence: float = 0.8
     rationale: str = ""
     critical_error: bool = False
@@ -65,3 +68,21 @@ class RetrievedDocument:
     title: str
     content: str
     score: float
+
+
+@dataclass(frozen=True)
+class BadCase:
+    badcase_id: str
+    case_id: str
+    severity: str = "S2"
+    must_pass: bool = True
+    failure_layer: str = ""
+    notes: str = ""
+
+
+@dataclass(frozen=True)
+class PairwiseComparison:
+    case_id: str
+    forward_winner: str
+    reverse_winner: str
+    notes: str = ""

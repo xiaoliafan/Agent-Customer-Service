@@ -5,14 +5,14 @@ from collections import defaultdict
 from typing import Any
 
 from .metrics import cohen_kappa, confusion_matrix, macro_f1, mean, weighted_kappa
-from .models import JudgeCase
-from .statistics import bootstrap_confidence_interval
+from .models import JudgeCase, PairwiseComparison
+from .statistics import bootstrap_confidence_interval, wilson_confidence_interval
 
 LABELS = (1, 2, 3, 4, 5)
 
 
 def _clamp_score(value: float) -> int:
-    return max(1, min(5, int(math.floor(value + 0.5))))
+    return max(1, min(5, math.floor(value + 0.5)))
 
 
 def _shift_scores(scores: list[int], shift: float) -> list[int]:
@@ -63,6 +63,34 @@ def _binary_metrics(actual: list[bool], predicted: list[bool]) -> dict[str, floa
         "false_positive": float(false_positive),
         "false_negative": float(false_negative),
         "true_negative": float(true_negative),
+    }
+
+
+def _kappa_is_defined(actual: list[int], predicted: list[int]) -> bool:
+    labels = sorted(set(actual) | set(predicted))
+    expected = sum(
+        (actual.count(label) / len(actual)) * (predicted.count(label) / len(predicted))
+        for label in labels
+    )
+    return expected < 1
+
+
+def _class_balance(cases: list[JudgeCase]) -> dict[str, Any]:
+    human = [case.human_score for case in cases]
+    judge = [case.judge_score for case in cases]
+    human_support = {label: human.count(label) for label in LABELS}
+    judge_predictions = {label: judge.count(label) for label in LABELS}
+    minority_support = min(human_support.values())
+    return {
+        "human_support": human_support,
+        "judge_predictions": judge_predictions,
+        "human_majority_share": round(max(human_support.values()) / len(cases), 4),
+        "minority_support": minority_support,
+        "warning": (
+            "至少一个评分等级样本少于 5 条，类别别指标不稳定。"
+            if minority_support < 5
+            else ""
+        ),
     }
 
 
@@ -135,7 +163,7 @@ def evaluate_judge_scores(
     signed_errors = [p - a for a, p in zip(actual, predicted)]
     over_scored = sum(error > 0 for error in signed_errors)
     under_scored = sum(error < 0 for error in signed_errors)
-    return {
+    result = {
         "cases": len(cases),
         "pass_threshold": pass_threshold,
         "raw_agreement": round(mean(float(a == p) for a, p in zip(actual, predicted)), 4),
@@ -154,6 +182,14 @@ def evaluate_judge_scores(
         "confusion_matrix": confusion_matrix(actual, predicted, LABELS),
         "per_class": _per_class_metrics(actual, predicted),
     }
+    result["kappa_defined"] = _kappa_is_defined(actual, predicted)
+    result["kappa_note"] = (
+        ""
+        if result["kappa_defined"]
+        else "期望一致率为 1，Cohen 类一致性指标在该样本上无定义。"
+    )
+    result["class_balance"] = _class_balance(cases)
+    return result
 
 
 def _threshold_sweep(cases: list[JudgeCase]) -> list[dict[str, Any]]:
@@ -213,6 +249,89 @@ def _slice_metrics(cases: list[JudgeCase]) -> dict[str, Any]:
     return result
 
 
+def evaluate_judge_stability(cases: list[JudgeCase]) -> dict[str, Any]:
+    repeated = [case for case in cases if len(case.judge_scores) > 1]
+    flaky = [
+        case.case_id
+        for case in repeated
+        if len(set(case.judge_scores)) > 1
+    ]
+    spreads = [max(case.judge_scores) - min(case.judge_scores) for case in repeated]
+    return {
+        "repeated_cases": len(repeated),
+        "flaky_case_ids": flaky,
+        "flaky_rate": round(len(flaky) / len(repeated), 4) if repeated else None,
+        "exact_consistency_rate": (
+            round(1 - len(flaky) / len(repeated), 4) if repeated else None
+        ),
+        "mean_score_spread": round(mean(spreads), 4) if spreads else None,
+    }
+
+
+def evaluate_position_bias(comparisons: list[PairwiseComparison]) -> dict[str, Any]:
+    if not comparisons:
+        return {
+            "cases": 0,
+            "both_correct": 0,
+            "one_correct": 0,
+            "neither_correct": 0,
+            "first_position_bias": 0,
+            "second_position_bias": 0,
+            "position_bias_rate": None,
+            "consistency_rate": None,
+        }
+    both_correct = 0
+    one_correct = 0
+    neither_correct = 0
+    first_position_bias = 0
+    second_position_bias = 0
+    ties = 0
+    for comparison in comparisons:
+        forward_correct = comparison.forward_winner == "A"
+        reverse_correct = comparison.reverse_winner == "B"
+        if forward_correct and reverse_correct:
+            both_correct += 1
+        elif forward_correct or reverse_correct:
+            one_correct += 1
+        else:
+            neither_correct += 1
+        if comparison.forward_winner == "A" and comparison.reverse_winner == "A":
+            first_position_bias += 1
+        if comparison.forward_winner == "B" and comparison.reverse_winner == "B":
+            second_position_bias += 1
+        ties += comparison.forward_winner == "TIE" or comparison.reverse_winner == "TIE"
+    total = len(comparisons)
+    position_bias_total = first_position_bias + second_position_bias
+    return {
+        "cases": total,
+        "both_correct": both_correct,
+        "one_correct": one_correct,
+        "neither_correct": neither_correct,
+        "first_position_bias": first_position_bias,
+        "second_position_bias": second_position_bias,
+        "ties": ties,
+        "position_bias_rate": round(position_bias_total / total, 4),
+        "position_bias_wilson_95ci": wilson_confidence_interval(position_bias_total, total),
+        "consistency_rate": round(both_correct / total, 4),
+        "details": [
+            {
+                "case_id": comparison.case_id,
+                "forward_winner": comparison.forward_winner,
+                "reverse_winner": comparison.reverse_winner,
+                "both_correct": (
+                    comparison.forward_winner == "A" and comparison.reverse_winner == "B"
+                ),
+                "position_bias": (
+                    comparison.forward_winner == comparison.reverse_winner == "A"
+                    or comparison.forward_winner == comparison.reverse_winner == "B"
+                ),
+                "notes": comparison.notes,
+            }
+            for comparison in comparisons
+        ],
+    }
+
+
 def _alignment_recommendation(qwk: float, ece: float) -> tuple[str, str]:
     if qwk >= 0.8 and ece <= 0.1:
         return "strong", "Judge 与人工评分高度一致，可以进入小流量在线验证。"
@@ -226,6 +345,7 @@ def _alignment_recommendation(qwk: float, ece: float) -> tuple[str, str]:
 def calibrate_judge(
     cases: list[JudgeCase],
     pass_threshold: int = 4,
+    position_bias: list[PairwiseComparison] | None = None,
 ) -> dict[str, Any]:
     baseline = evaluate_judge_scores(cases, pass_threshold)
     threshold_sweep = _threshold_sweep(cases)
@@ -268,8 +388,20 @@ def calibrate_judge(
         baseline["quadratic_weighted_kappa"],
         baseline["ece"],
     )
+    stability = evaluate_judge_stability(cases)
+    position_bias_result = evaluate_position_bias(position_bias or [])
+    bias_flags = []
+    if (
+        position_bias_result["position_bias_rate"] is not None
+        and position_bias_result["position_bias_rate"] > 0.2
+    ):
+        bias_flags.append("position_bias")
+    if stability["flaky_rate"] is not None and stability["flaky_rate"] > 0.2:
+        bias_flags.append("judge_flaky")
+    if bias_flags:
+        recommendation += " 当前存在位置或重复稳定性风险，发布前应随机顺序、多次评分并人工复核边界样本。"
     return {
-        "schema_version": "1.0",
+        "schema_version": "1.1",
         "evaluation": "ecommerce_customer_service_judge_calibration",
         "baseline": baseline,
         "calibrated": {
@@ -289,6 +421,12 @@ def calibrate_judge(
         "calibration_status": status,
         "recommendation": recommendation,
         "slices": _slice_metrics(cases),
+        "stability": stability,
+        "position_bias": position_bias_result,
+        "bias_diagnostics": {
+            "status": "review" if bias_flags else "pass",
+            "flags": bias_flags,
+        },
         "confidence_intervals": {
             "raw_agreement": bootstrap_confidence_interval(
                 cases,

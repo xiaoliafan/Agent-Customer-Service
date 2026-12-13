@@ -10,7 +10,6 @@ from typing import Any
 
 from .models import JudgeCase
 
-
 RUBRIC = """
 你是电商客服回答质量评审员。请只依据给定问题、客服回答、参考答案和知识上下文评分。
 总分 1-5：
@@ -73,7 +72,7 @@ def parse_judge_response(text: str) -> dict[str, Any]:
             raise ValueError("judge response does not contain a JSON object")
         parsed = json.loads(cleaned[start : end + 1])
     if not isinstance(parsed, dict):
-        raise ValueError("judge response must be a JSON object")
+        raise TypeError("judge response must be a JSON object")
     score = parsed.get("score")
     confidence = parsed.get("confidence")
     if not isinstance(score, int) or not 1 <= score <= 5:

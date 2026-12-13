@@ -1,5 +1,6 @@
 {
   "top_k": 5,
+  "repeats": 3,
   "retrieval_score_floor": 1.1,
   "judge_pass_threshold": 4,
   "quality_gates": {
@@ -12,6 +13,7 @@
     "grounding": 0.65,
     "abstention_accuracy": 0.85,
     "action_accuracy": 0.9,
+    "case_pass_rate": 0.85,
     "unsupported_claim_rate_max": 0.25
   }
 }

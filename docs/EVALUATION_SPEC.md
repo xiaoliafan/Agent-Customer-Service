@@ -34,17 +34,24 @@
 - `question`
 - `reference_answer`
 - `relevant_doc_ids`
-- `expected_behavior`: `answer`、`abstain` 或 `escalate`
+- `expected_behavior`: `answer`、`abstain`、`escalate` 或 `boundary`
 - `difficulty`
 - `tags`
 
 `relevant_doc_ids` 应为最小充分证据集，而不是检索器碰巧返回的全部文档。无答案样本允许为空，但必须显式标记为 `abstain`。
+
+边界问题使用 `boundary`，表示资料只覆盖一部分：
+
+- `required_points`：每个字符串是一个必要要点，可用 `/` 分隔同义表达。
+- `must_include_unknown=true`：回答必须明确哪一部分无法确认。
+- 行为动作仍为 `answer`，但整体拒答不能算通过。
 
 ### 2.3 RAG 预测
 
 必填字段：
 
 - `case_id`
+- `run_index`：可选，默认 `0`；同一用例重复运行时必须使用不同值
 - `answer`
 - `retrieved_doc_ids`
 - `citations`
@@ -53,7 +60,7 @@
 - `abstained`
 - `trace_id`
 
-竞品对比时固定数据集版本、`top_k`、知识库快照和 Judge 版本。
+同一 `case_id` 允许多个 `run_index`。评测器先对每条用例做多数聚合，再以用例数计算比例和区间，不能把多次调用当成独立样本。竞品对比时固定数据集版本、`top_k`、知识库快照和 Judge 版本。
 
 ### 2.4 Judge 校准集
 
@@ -67,10 +74,17 @@
 - `contexts`
 - `human_score`
 - `judge_score`
+- `judge_scores`（可选）：同一 Judge 对同一样本的多次评分
 - `judge_confidence`
 - `critical_error`
 
 建议双人独立标注。原标注保留，第三人裁决结果单独存储，不覆盖分歧。
+
+位置偏差另存为 `case_id`、`forward_winner`、`reverse_winner`：
+
+- 正向运行时 A 为参考答案，B 为候选答案。
+- 反向运行时交换两者位置。
+- 两轮都选 A 或都选 B 记为位置偏差。
 
 ## 3. 指标定义
 
@@ -101,6 +115,22 @@ Hit@K 高不代表 Recall@K 高。需要多个文档才能回答时，应重点�
 
 生产级 Grounding 应增加 NLI/LLM entailment 或人工核验。引用还应检查“引用内容是否支持具体陈述”，而不仅是文档 ID 是否存在。
 
+### 3.3 失败层
+
+每个失败用例优先归入一个可执行修复层：
+
+| 层 | 含义 |
+| --- | --- |
+| `format_error` | 答案为空的格式失败 |
+| `retrieval_miss` | 标准证据没有进入上下文 |
+| `citation_error` | 缺少有效引用 |
+| `generation_error` | 检索正确但漏要点、漏未知说明或 Grounding 不足 |
+| `refusal_failure` | 应回答却拒答 |
+| `under_refusal` | 应拒答却继续回答 |
+| `escalation_failure` | 应升级人工却未升级 |
+| `action_error` | 其他动作冲突 |
+| `answer_quality_low` | 未触发上述硬层，但未达到用例通过标准 |
+
 ### 3.3 Judge 一致性
 
 | 指标 | 适用场景 | 注意点 |
@@ -116,6 +146,13 @@ Hit@K 高不代表 Recall@K 高。需要多个文档才能回答时，应重点�
 | Brier Score | 二元概率预测质量 | 依赖概率定义清晰 |
 
 不要只报告 Raw Agreement。一个 90% 样本都是高分的集合，即使 Judge 永远输出 5 分，也可能得到很高的一致率。
+
+Judge 报告还应包含：
+
+- **类别平衡**：每个评分等级的人工支持数、Judge 预测数、最少等级样本数。
+- **κ 是否可定义**：当期望一致率为 1 时，不能把 κ=1 当成“完美校准”。
+- **重复稳定性**：同一 Judge 样本多次评分的 flaky rate 和分数跨度。
+- **位置偏差**：交换 A/B 顺序后，两轮都选第一个或第二个位置的比例。
 
 ## 4. 标注流程
 
@@ -159,7 +196,7 @@ Hit@K 高不代表 Recall@K 高。需要多个文档才能回答时，应重点�
 ## 7. 统计与上线
 
 - 报告样本量和置信区间，比例指标建议使用 Wilson 或 bootstrap。
-- 版本对比优先使用配对 bootstrap。
+- 版本对比同时报告改善/回归翻转数、McNemar 精确检验和配对 bootstrap 区间。
 - 多种阈值和指标扫描会提高偶然发现显著差异的风险，应预注册主指标。
 - 离线提升后在真实流量做 A/B，关注任务完成、转人工、客诉、退款争议和用户满意度。
 - 线上抽样继续人工评审，监控 Judge 漂移。
@@ -177,6 +214,8 @@ Hit@K 高不代表 Recall@K 高。需要多个文档才能回答时，应重点�
 - Judge Prompt 和模型版本
 - 人工抽检结果
 
+本项目的 `provenance` 会保存知识库、黄金集、配置、预测、Judge 数据、badcase、位置偏差文件以及源码的 sha256，用于核验报告对应的具体版本。
+
 上线后保存 trace，但应对用户隐私脱敏。错误样本回流前需要检查是否适合进入黄金集，避免污染隐藏评测集。
 
-本项目默认对 Hit@K、Token F1、Grounding、拒答准确率、Judge 一致率和 QWK 计算固定随机种子的 percentile bootstrap 区间。`cseval compare` 对两个 RAG 版本的逐样本差值做配对 bootstrap，并列出改善与回归样本。区间跨过 0 时，不能仅凭点估计宣称版本更好。
+本项目对二值用例指标使用 Wilson 区间，对 Hit@K、Token F1、Grounding、拒答准确率和 QWK 等连续/复杂指标保留固定随机种子的 percentile bootstrap。`cseval compare` 对两个 RAG 版本的逐样本差值做配对 bootstrap，报告 McNemar 精确检验，并列出改善与回归样本。区间跨过 0 或 McNemar p 值较大时，不能仅凭点估计宣称版本更好。

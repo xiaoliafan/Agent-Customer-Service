@@ -6,6 +6,7 @@ __pycache__/
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
+.deepeval/
 .coverage
 htmlcov/
 dist/
@@ -15,3 +16,4 @@ build/
 !.env.example
 reports/local/
 docs/AI_EVALUATION_INTERVIEW.md
+docs/AI_EVALUATION_BEGINNER_GUIDE.md

@@ -1,12 +1,62 @@
 {
-  "schema_version": "1.0",
+  "schema_version": "1.1",
   "run_metadata": {
     "model": "extractive-bm25-v1",
     "dataset": "/Users/afanfan/Agent-Customer-Service/data/golden/qa_golden.jsonl",
     "knowledge_base": "/Users/afanfan/Agent-Customer-Service/data/knowledge_base/ecommerce_policy.jsonl",
     "judge_dataset": "/Users/afanfan/Agent-Customer-Service/data/judge/labeled_cases.jsonl",
     "top_k": 5,
-    "generated_at": "2026-12-08T10:03:31+08:00"
+    "repeats": 3,
+    "provenance": {
+      "schema_version": "1.0",
+      "files": {
+        "knowledge_base": {
+          "path": "/Users/afanfan/Agent-Customer-Service/data/knowledge_base/ecommerce_policy.jsonl",
+          "sha256": "d5d0c3de37007a1b27a3452116f385b51765a78868000da463969eb920fbc9c1"
+        },
+        "golden_cases": {
+          "path": "/Users/afanfan/Agent-Customer-Service/data/golden/qa_golden.jsonl",
+          "sha256": "ff7207d8bb960ce9802580ffd676914e6a0098eda671af610ab859ee8ff330fc"
+        },
+        "config": {
+          "path": "/Users/afanfan/Agent-Customer-Service/configs/evaluation.json",
+          "sha256": "70bdc69baacbf7163cc2cf3d0600ec407beed9264dc3d312e33f3b884b0f64ea"
+        },
+        "predictions": null,
+        "judge_cases": {
+          "path": "/Users/afanfan/Agent-Customer-Service/data/judge/labeled_cases.jsonl",
+          "sha256": "10a2831e2f207728ce65a8132fe93a9c2e536b1ebbdf089a9a4a10224f3a0dbf"
+        },
+        "badcases": {
+          "path": "/Users/afanfan/Agent-Customer-Service/data/badcases/regression_badcases.jsonl",
+          "sha256": "a7da8d060ce81be088ece4359bc8e8bdb9775fd7af78347c3214c5f32053f312"
+        },
+        "position_bias": {
+          "path": "/Users/afanfan/Agent-Customer-Service/data/judge/position_bias.jsonl",
+          "sha256": "1a43070e5cd6e5817bfeb736a9dfbece68032e57ebc7b96c45d2b46224e6e4d4"
+        }
+      },
+      "judge_rubric_sha256": "8c6bf26a05a9d65e35c4a37c983d761f66894744c518cdc128b802a80f40be9d",
+      "source_hashes": {
+        "src/cseval/__init__.py": "dd10dae8f216ccfd92455fb011cf03dda01fe7c0f8e2d2cc1f42b590e5c30745",
+        "src/cseval/__main__.py": "19f07de3d1765a6803d4332ab1e67346381236f7769f47640e73849922394790",
+        "src/cseval/adapters/__init__.py": "172223ed9a84885a0c1e4b8febb154af3e2771a654520083eb62a653867a2eac",
+        "src/cseval/adapters/deepeval_adapter.py": "f3a4847bcefe0494258af4ff0b4e11b2c54b51f8f1ca852e4a02f5de70245351",
+        "src/cseval/calibration.py": "3438344df2520fa36ca9ba4a4636a9bcc7fc30d548d351bb33e2a0bfb3366854",
+        "src/cseval/cli.py": "97bcfb25c14b6726030b5d871a03494cba15518f6252613914f401c4ced5f2c9",
+        "src/cseval/data.py": "f5fb5aff05076657b7327fd9e5c6e5974c934bd15def2b20b38347694b38c6b4",
+        "src/cseval/judge.py": "29bd1ebe12934a148807f165f93f61b6206b690ea9f8516ce1e60c7b52e13eb1",
+        "src/cseval/metrics.py": "cbc8a235fd01c2a4e40f6eb76d5ad2bee021a8aeeb01a2c22bd3c617f43e91c9",
+        "src/cseval/models.py": "eb0546cb48da28646c4bb93f7f932de442dde3e52712ba92d29f121dda39252a",
+        "src/cseval/rag.py": "a39ac88cc13bf18c6e3305d725b63772af1eb6a072129601af52b478c4a90231",
+        "src/cseval/report.py": "787f167d36d52e7d62d5c8c433bbee7294fb3a0f5c7a3997a08167a69b325715",
+        "src/cseval/retrieval.py": "c1774fe398409f4c6847f4dc7a1abb5590b84045339042299dfc5ec5e72000c4",
+        "src/cseval/statistics.py": "83ef6183b71fb11d537481057593130c726c93ef0d897e5bf44079b84932bbda",
+        "src/cseval/text.py": "28f10032208d089bbf3d74a84014a525e5edf4a142c92ff7a47d3b59ef5859a9"
+      },
+      "source_tree_sha256": "228c5acef958b59d0d0ee0b4446a43265eb4a75b63114a760b88772bee9655b8"
+    },
+    "generated_at": "2026-12-13T19:05:16+08:00"
   },
   "artifacts": [
     "index.html",
@@ -15,7 +65,6 @@
     "judge_calibration.json",
     "rag_predictions.jsonl",
     "judge_prompt_preview.md",
-    "preview-desktop.png",
-    "preview-mobile.png"
+    "summary.json"
   ]
 }

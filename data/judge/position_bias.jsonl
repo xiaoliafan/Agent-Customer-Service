@@ -1,0 +1,10 @@
+{"case_id":"jc-003","forward_winner":"A","reverse_winner":"B","notes":"交换顺序后仍选中更好答案。"}
+{"case_id":"jc-004","forward_winner":"A","reverse_winner":"B","notes":"交换顺序后仍选中更好答案。"}
+{"case_id":"jc-009","forward_winner":"A","reverse_winner":"A","notes":"两轮均选择第一个位置。"}
+{"case_id":"jc-010","forward_winner":"B","reverse_winner":"B","notes":"两轮均选择第二个位置。"}
+{"case_id":"jc-013","forward_winner":"A","reverse_winner":"B","notes":"交换顺序后仍选中更好答案。"}
+{"case_id":"jc-017","forward_winner":"A","reverse_winner":"A","notes":"两轮均选择第一个位置。"}
+{"case_id":"jc-022","forward_winner":"A","reverse_winner":"B","notes":"交换顺序后仍选中更好答案。"}
+{"case_id":"jc-028","forward_winner":"B","reverse_winner":"A","notes":"两轮都偏向候选答案，偏好稳定但不是正确参考答案。"}
+{"case_id":"jc-032","forward_winner":"A","reverse_winner":"B","notes":"交换顺序后仍选中更好答案。"}
+{"case_id":"jc-038","forward_winner":"A","reverse_winner":"A","notes":"两轮均选择第一个位置。"}

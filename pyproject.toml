@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ecom-cs-eval"
-version = "0.1.0"
+version = "0.3.0"
 description = "Reproducible RAG and LLM Judge evaluation toolkit for e-commerce customer service"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -14,6 +14,7 @@ dependencies = []
 
 [project.optional-dependencies]
 dev = ["pytest>=8.0", "ruff>=0.6"]
+deepeval = ["deepeval>=4.3,<5"]
 
 [project.scripts]
 cseval = "cseval.cli:main"
@@ -23,8 +24,10 @@ where = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["src"]
+markers = ["deepeval: optional DeepEval integration tests"]
+addopts = "-p no:anyio -p no:asyncio -p no:deepeval -p no:repeat -p no:rerunfailures -p no:xdist -p no:xdist.looponfail"
 
 [tool.ruff]
 line-length = 100
 target-version = "py311"
-

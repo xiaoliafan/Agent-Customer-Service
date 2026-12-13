@@ -42,9 +42,17 @@ class EndToEndTests(unittest.TestCase):
             self.assertTrue(expected.issubset({item.name for item in output.iterdir()}))
             summary = json.loads((output / "summary.json").read_text(encoding="utf-8"))
             self.assertGreaterEqual(summary["rag"]["hit_at_k"], 0.85)
+            self.assertIn("case_pass_rate", summary["rag"])
+            self.assertIn("badcase_status", summary["rag"])
+            self.assertIn("source_tree_sha256", summary["provenance"])
             self.assertIn(summary["judge"]["status"], {"strong", "acceptable", "moderate", "weak"})
+            manifest = json.loads((output / "run_manifest.json").read_text(encoding="utf-8"))
+            self.assertIn("provenance", manifest["run_metadata"])
+            self.assertIn("summary.json", manifest["artifacts"])
+            self.assertNotIn("preview-desktop.png", manifest["artifacts"])
+            for artifact in manifest["artifacts"]:
+                self.assertTrue((output / artifact).is_file(), artifact)
 
 
 if __name__ == "__main__":
     unittest.main()
-
